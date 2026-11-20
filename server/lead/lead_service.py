@@ -10,7 +10,9 @@
   TELEGRAM_BOT_TOKEN  токен бота от @BotFather
   TELEGRAM_CHAT_ID    id группы (отрицательное число, у супергрупп начинается с -100)
   ALLOWED_ORIGINS     через запятую; по умолчанию lemmus.studio, www и GitHub Pages
-Без токена и id группы сервис отвечает 503, а форма предлагает написать в Telegram или на почту.
+Каждая заявка дописывается строкой JSON в LEADS_FILE (по умолчанию /var/lib/lemnity-lead/leads.jsonl), даже без
+Telegram: так заявки не теряются, пока бот не настроен или Telegram недоступен. Ошибку форма получает, только если
+заявку не удалось ни сохранить, ни отправить.
 
 Чат с ИИ-ассистентом «Леммус» (бриф → КП): POST /api/brief, /api/brief/kp, /api/brief/file и GET /kp/<id>,
 см. brief.py; ключ RouterAI — ROUTERAI_TOKEN в том же /etc/lemnity-lead.env.
@@ -54,6 +56,8 @@ RATE_MAX = 5
 _hits: dict[str, deque] = defaultdict(deque)
 # Лимиты чата: реплики (бриф обычно 10–20 сообщений), КП (дорого — модель с поиском) и файлы.
 BRIEF_LIMITS = {"chat": (600, 40), "kp": (3600, 4), "file": (600, 6)}
+
+LEADS_FILE = os.environ.get("LEADS_FILE", "/var/lib/lemnity-lead/leads.jsonl")
 
 LANG_FLAG = {"ru": "🇷🇺 RU", "en": "🇬🇧 EN", "tj": "🇹🇯 TJ"}
 OPTIONS = ("newsletter", "nda", "call")
@@ -118,6 +122,18 @@ def format_lead(lead: dict) -> str:
     if lead.get("page"):
         lines += ["", f"<i>{e('page')}</i>"]
     return "\n".join(lines)
+
+
+def save_lead(lead: dict) -> bool:
+    """Дописывает заявку в LEADS_FILE (без IP). False — если записать не удалось."""
+    try:
+        os.makedirs(os.path.dirname(LEADS_FILE), exist_ok=True)
+        with open(LEADS_FILE, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), **lead}, ensure_ascii=False) + "\n")
+        return True
+    except OSError as exc:
+        print(f"lead save error: {exc}", flush=True)
+        return False
 
 
 def send_to_telegram(text: str) -> bool:
@@ -224,10 +240,10 @@ class Handler(BaseHTTPRequestHandler):
         ip = self._ip()
         if rate_limited(ip):
             return self._reply(429, {"ok": False, "error": "rate"})
-        if not TOKEN or not CHAT_ID:
-            return self._reply(503, {"ok": False, "error": "not_configured"})
-        if not send_to_telegram(format_lead(lead)):
-            return self._reply(502, {"ok": False, "error": "telegram"})
+        saved = save_lead(lead)
+        sent = bool(TOKEN and CHAT_ID) and send_to_telegram(format_lead(lead))
+        if not saved and not sent:
+            return self._reply(502, {"ok": False, "error": "store"})
         return self._reply(200, {"ok": True})
 
     # ───────────── ИИ-ассистент: бриф → КП (brief.py) ─────────────
