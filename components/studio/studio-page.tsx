@@ -1720,6 +1720,11 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
   const [options, setOptions] = useState<ContactOptions>({ newsletter: false, nda: false, call: false });
   // Скрытое поле-ловушка: человек его не видит, бот заполняет — сервер такие заявки молча отбрасывает.
   const [website, setWebsite] = useState("");
+  // Когда посетитель начал заполнять форму: сервер считает заявку, отправленную быстрее 3 секунд, ботом.
+  const startedAt = useRef<number | null>(null);
+  const markStarted = () => {
+    if (startedAt.current === null) startedAt.current = Date.now();
+  };
 
   // Форма доезжает снизу вместе с прокруткой (у illan: `y: 14rem → 0` от «top 95%» до «top 30%»).
   const sectionRef = useRef<HTMLElement>(null);
@@ -1771,13 +1776,22 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
           consent,
           ...options,
           website,
+          elapsed: startedAt.current === null ? undefined : Date.now() - startedAt.current,
         }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; goal?: boolean; error?: string } | null;
       const ok = res.ok && data?.ok;
-      // Цель «lead» в Яндекс Метрике (если счётчик подключён, см. studio-metrika.tsx).
+      // Сервер отклонил мусор (9999999999, test@test.ru, «asd»): просим поправить поле, цель не отправляем.
+      const fieldError = { name: f.errName, contact: f.errContactBad, message: f.errMessage }[data?.error ?? ""];
+      if (!ok && fieldError) {
+        setError(fieldError);
+        setState("idle");
+        return;
+      }
+      // Цель «lead» в Яндекс Метрике (если счётчик подключён, см. studio-metrika.tsx). Директ платит за эту цель,
+      // поэтому её нет, когда сервер не засчитал заявку (goal: false — бот попал в ловушку).
       const ym = (window as { ym?: unknown }).ym;
-      if (ok && STUDIO_METRIKA_ID && typeof ym === "function") {
+      if (ok && data?.goal !== false && STUDIO_METRIKA_ID && typeof ym === "function") {
         try {
           ym(STUDIO_METRIKA_ID, "reachGoal", "lead");
         } catch {
@@ -1795,6 +1809,7 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
     setContact("");
     setMessage("");
     setOptions({ newsletter: false, nda: false, call: false });
+    startedAt.current = null;
     setState("idle");
   };
 
@@ -1839,7 +1854,7 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
               </button>
             </div>
           ) : (
-          <form onSubmit={onSubmit} noValidate aria-busy={state === "sending"} className="rounded border border-[var(--st-line)] bg-[var(--st-surface)] p-6 md:p-10">
+          <form onSubmit={onSubmit} onFocus={markStarted} noValidate aria-busy={state === "sending"} className="rounded border border-[var(--st-line)] bg-[var(--st-surface)] p-6 md:p-10">
             <fieldset>
               <legend className="st-micro mb-4 text-[var(--st-muted)]">{f.need}</legend>
               <div className="flex flex-wrap gap-2">
@@ -3294,9 +3309,12 @@ function cityForVisitor(city: StudioCity, inCity: string | null): StudioCity {
 
 function CityBody({ city: base, onContact }: { city: StudioCity; onContact: () => void }) {
   const { t, c } = useStudioLocale();
-  const city = cityForVisitor(base, useGeoInCity());
-  // Пакеты сайтов: промо-игра на этой странице не нужна.
-  const plans = t.pricing.plans.filter((p) => !p.promo);
+  const visitorCity = useGeoInCity();
+  // Нишевая страница не про город: город посетителя не подставляем.
+  const city = base.niche ? base : cityForVisitor(base, visitorCity);
+  const niche = base.niche;
+  // Пакеты сайтов: промо-игра на этой странице не нужна. У нишевой страницы — свои пакеты.
+  const plans = niche ? niche.plans : t.pricing.plans.filter((p) => !p.promo);
   return (
     <main>
       <section className={cn(container, "pb-12 pt-[120px] md:pb-16 md:pt-[160px]")}>
@@ -3322,7 +3340,7 @@ function CityBody({ city: base, onContact }: { city: StudioCity; onContact: () =
                 onClick={onContact}
                 className="group inline-flex items-center gap-4 rounded-full border border-[var(--st-accent)] px-7 py-3.5 text-[16px] font-medium transition-colors hover:border-[var(--st-accent-light)] hover:bg-[rgba(196,238,24,0.1)] md:px-9 md:py-[18px]"
               >
-                Обсудить сайт
+                {niche?.cta ?? "Обсудить сайт"}
                 <ArrowRight className="h-4 w-4 transition-transform duration-[350ms] group-hover:translate-x-[5px]" />
               </button>
             </MagneticButton>
@@ -3355,7 +3373,11 @@ function CityBody({ city: base, onContact }: { city: StudioCity; onContact: () =
 
       <section id="prices" aria-labelledby="prices-title" className="border-t border-[var(--st-line)]">
         <div className={cn(container, "py-16 md:py-20")}>
-          <SectionHead id="prices-title" title={`Цены на сайты ${city.inCity}`} text={t.pricing.text} />
+          <SectionHead
+            id="prices-title"
+            title={niche?.pricesTitle ?? `Цены на сайты ${city.inCity}`}
+            text={niche?.pricesText ?? t.pricing.text}
+          />
           <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-3 md:gap-4">
             {plans.map((plan, i) => (
               <li key={plan.name} className="flex">

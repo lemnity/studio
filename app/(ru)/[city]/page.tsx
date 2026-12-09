@@ -12,7 +12,7 @@ export function generateStaticParams() {
   return STUDIO_CITIES.map((c) => ({ city: c.slug }));
 }
 
-const ogImage = (city: StudioCity) => ({ url: `/studio/og/${city.slug}.png`, width: 1200, height: 630 });
+const ogImage = (city: StudioCity) => ({ url: city.niche?.ogImage ?? `/studio/og/${city.slug}.png`, width: 1200, height: 630 });
 
 export async function generateMetadata({ params }: { params: Promise<{ city: string }> }): Promise<Metadata> {
   const city = cityBySlug((await params).city);
@@ -31,20 +31,22 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
 /** Услуга в городе с пакетами и ценами «от», вопросы страницы и путь от главной — для сниппета в поиске. */
 function jsonLd(city: StudioCity) {
   const url = `${STUDIO_SITE_URL}/${city.slug}/`;
+  // Нишевая страница — услуга по всей России со своими пакетами, городская — услуга в городе.
+  const name = city.niche?.service ?? `Разработка сайтов ${city.inCity}`;
+  const plans = city.niche?.plans ?? UI.ru.pricing.plans.filter((p) => !p.promo);
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Service",
         "@id": `${url}#service`,
-        name: `Разработка сайтов ${city.inCity}`,
+        name,
         serviceType: "Разработка сайтов",
         description: city.meta.description,
         url,
-        areaServed: { "@type": "City", name: city.name },
+        areaServed: city.niche ? { "@type": "Country", name: "Россия" } : { "@type": "City", name: city.name },
         provider: { "@type": "ProfessionalService", "@id": `${STUDIO_SITE_URL}/#service`, name: "Студия Леммус", url: `${STUDIO_SITE_URL}/` },
-        offers: UI.ru.pricing.plans
-          .filter((p) => !p.promo)
+        offers: plans
           .map((p) => ({
             "@type": "Offer",
             name: p.name,
@@ -61,7 +63,7 @@ function jsonLd(city: StudioCity) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Студия Леммус", item: `${STUDIO_SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: `Разработка сайтов ${city.inCity}`, item: url },
+          { "@type": "ListItem", position: 2, name, item: url },
         ],
       },
     ],

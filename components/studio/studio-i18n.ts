@@ -118,6 +118,8 @@ export type Ui = {
     topic: string;
     errName: string;
     errContact: string;
+    /** Сервер не принял контакт: похож на выдумку (9999999999, test@test.ru). */
+    errContactBad: string;
     errMessage: string;
     label: string;
     head: readonly [string, string];
@@ -266,14 +268,15 @@ const RU: Ui = {
     contact: "Контакт",
     topic: "Тема",
     errName: "Укажите имя",
-    errContact: "Укажите email или Telegram",
+    errContact: "Укажите телефон, email или Telegram",
+    errContactBad: "Похоже, в контакте ошибка. Укажите настоящий телефон, email или Telegram — иначе мы не сможем ответить",
     errMessage: "Напишите пару слов о задаче, хотя бы 10 символов",
     label: "Контакты",
     head: ["Обсудим", "проект"],
     text: "Пара слов о задаче, и мы вернёмся с идеями, сроками и следующим шагом. Обычно отвечаем в течение дня.",
     need: "Что нужно",
     namePlaceholder: "Имя",
-    contactPlaceholder: "Email или Telegram",
+    contactPlaceholder: "Телефон, email или Telegram",
     message: "Сообщение",
     messagePlaceholder: "Что делаем, для кого и к какому сроку",
     send: "Отправить",
@@ -420,14 +423,15 @@ const EN: Ui = {
     contact: "Contact",
     topic: "Topic",
     errName: "Please enter your name",
-    errContact: "Please enter your email or Telegram",
+    errContact: "Please enter your phone, email or Telegram",
+    errContactBad: "This contact looks mistyped. Please enter a real phone, email or Telegram so we can reply",
     errMessage: "Write a few words about the task, at least 10 characters",
     label: "Contact",
     head: ["Let's discuss", "your project"],
     text: "A few words about the task, and we'll come back with ideas, a timeline and the next step. We usually reply within a day.",
     need: "What you need",
     namePlaceholder: "Name",
-    contactPlaceholder: "Email or Telegram",
+    contactPlaceholder: "Phone, email or Telegram",
     message: "Message",
     messagePlaceholder: "What we're building, for whom and by when",
     send: "Send",
@@ -575,14 +579,15 @@ const TJ: Ui = {
     contact: "Тамос",
     topic: "Мавзӯъ",
     errName: "Номи худро нависед",
-    errContact: "Email ё Telegram-и худро нависед",
+    errContact: "Телефон, email ё Telegram-и худро нависед",
+    errContactBad: "Ба назар мерасад, ки дар тамос хато ҳаст. Телефон, email ё Telegram-и воқеиро нависед, то мо ҷавоб дода тавонем",
     errMessage: "Дар бораи вазифа чанд калима нависед, на камтар аз 10 аломат",
     label: "Тамос",
     head: ["Лоиҳаро", "муҳокима кунем"],
     text: "Дар бораи вазифа чанд калима нависед, ва мо бо ғояҳо, мӯҳлатҳо ва қадами навбатӣ бармегардем. Одатан дар давоми як рӯз ҷавоб медиҳем.",
     need: "Чӣ лозим аст",
     namePlaceholder: "Ном",
-    contactPlaceholder: "Email ё Telegram",
+    contactPlaceholder: "Телефон, email ё Telegram",
     message: "Паём",
     messagePlaceholder: "Чӣ месозем, барои кӣ ва то кадом мӯҳлат",
     send: "Фиристодан",
@@ -681,16 +686,6 @@ const EN_CONTENT: ContentTr = {
       deliverables: ["structure and user flows", "prototype", "screen mockups", "design system and UI kit", "handoff to development"],
     },
     {
-      title: "Landing pages and online stores",
-      text: "We make pages that lead visitors to a single action, and stores where choosing and buying is easy. We work on text structure, visuals and speed. A case from our practice: the ProStyle website for corporate gifts and souvenirs.",
-      deliverables: ["landing page or multi-page site", "online store with catalogue and cart", "request form", "responsive version"],
-    },
-    {
-      title: "Branding and identity",
-      text: "We help brands look consistent, from the logo to the website and merch. First we put into words what makes you different, then turn it into a visual language and a set of rules your team can easily follow.",
-      deliverables: ["logo and mark", "colours, fonts, style", "branded materials and merch", "usage guide", "website styled to the brand"],
-    },
-    {
       title: "Digital product and MVP",
       text: "We help turn an idea into a working product, from hypothesis and prototype to the first version. We launched the Lemnity platform ourselves and know what matters at the start and what can wait.",
       deliverables: ["refining the idea and the scope of version one", "clickable prototype", "MVP design and development", "product roadmap", "launch and first iterations"],
@@ -784,16 +779,6 @@ const TJ_CONTENT: ContentTr = {
       title: "Дизайни интерфейсҳои UI/UX",
       text: "Интерфейсҳое тарҳрезӣ мекунем, ки дар онҳо одам фикр намекунад, ки куҷо пахш кунад. Аз сенарияҳо ва сохтор оғоз мекунем, баъд макетҳо ва прототип мекашем. Натиҷаро дар шакле месупорем, ки бо он кор кардан барои таҳиягарон қулай аст.",
       deliverables: ["сохтор ва сенарияҳои корбарон", "прототип", "макетҳои экранҳо", "дизайн-система ва UI-кит", "супоридани макетҳо ба таҳия"],
-    },
-    {
-      title: "Лендингҳо ва мағозаҳои онлайн",
-      text: "Саҳифаҳое месозем, ки меҳмонро ба як амал мебаранд, ва мағозаҳое, ки дар онҳо интихоб ва харид қулай аст. Бо сохтори матн, визуал ва суръат кор мекунем. Мисол аз амалия: сайти ProStyle, тӯҳфаҳо ва сувенирҳои корпоративӣ.",
-      deliverables: ["лендинг ё сайти бисёрсаҳифа", "мағозаи онлайн бо каталог ва сабад", "шакли дархост", "версияи мутобиқ"],
-    },
-    {
-      title: "Брендинг ва айдентика",
-      text: "Ба бренд кӯмак мекунем, ки яклухт намояд: аз логотип то сайт ва мерч. Аввал муайян мекунем, ки шумо бо чӣ фарқ мекунед, баъд инро ба забони визуалӣ табдил дода, қоидаҳое ҷамъ меоварем, ки истифодаашон барои даста қулай аст.",
-      deliverables: ["логотип ва нишона", "рангҳо, ҳуруф, услуб", "маводи фирмавӣ ва мерч", "дастур оид ба истифода", "ороиши сайт дар услуби бренд"],
     },
     {
       title: "Маҳсулоти рақамӣ ва MVP",

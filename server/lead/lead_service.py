@@ -9,6 +9,7 @@
 Настройки — переменные окружения из /etc/lemnity-lead.env (см. lemnity-lead.service):
   TELEGRAM_BOT_TOKEN  токен бота от @BotFather
   TELEGRAM_CHAT_ID    id группы (отрицательное число, у супергрупп начинается с -100)
+  TELEGRAM_THREAD_ID  id темы в группе с темами (первое число после id группы в ссылке t.me/c/...), необязательно
   ALLOWED_ORIGINS     через запятую; по умолчанию lemmus.studio, www и GitHub Pages
 Каждая заявка дописывается строкой JSON в LEADS_FILE (по умолчанию /var/lib/lemnity-lead/leads.jsonl), даже без
 Telegram: так заявки не теряются, пока бот не настроен или Telegram недоступен. Ошибку форма получает, только если
@@ -32,11 +33,16 @@ from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import brief
+from lead_check import contact_ok, message_ok, name_ok
+
+# Человек заполняет форму дольше 3 секунд; быстрее — бот. Время присылает сайт (поле elapsed, мс).
+MIN_FILL_MS = 3000
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("LEAD_PORT", "8787"))
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+THREAD_ID = os.environ.get("TELEGRAM_THREAD_ID", "").strip()
 ALLOWED_ORIGINS = {
     o.strip()
     for o in os.environ.get(
@@ -61,10 +67,12 @@ LEADS_FILE = os.environ.get("LEADS_FILE", "/var/lib/lemnity-lead/leads.jsonl")
 
 LANG_FLAG = {"ru": "🇷🇺 RU", "en": "🇬🇧 EN", "tj": "🇹🇯 TJ"}
 OPTIONS = ("newsletter", "nda", "call")
+# Подписи галочек — дословно как в форме на сайте (studio-i18n.ts, RU.form) и в том же порядке.
+CONSENT_LABEL = "Даю согласие на обработку персональных данных и принимаю Политику конфиденциальности"
 OPTION_LABELS = {
-    "nda": "🔒 <b>Нужно NDA</b> до обсуждения деталей",
-    "call": "📞 Можно позвонить или написать в мессенджер",
-    "newsletter": "📬 Подписка на рассылку",
+    "newsletter": "Хочу получать рассылку Студии Леммус: кейсы, новости и полезные материалы — не чаще раза в месяц",
+    "nda": "Перед обсуждением деталей нужно подписать NDA",
+    "call": "Можно позвонить или написать в мессенджер для уточнения деталей",
 }
 
 GEO_DB = os.environ.get("GEO_DB", "/var/lib/lemnity-geo/city.mmdb")
@@ -102,25 +110,27 @@ def rate_limited(ip: str, bucket: str = "lead") -> bool:
 def format_lead(lead: dict) -> str:
     e = lambda key: html.escape(lead.get(key, ""))
     lang = LANG_FLAG.get(lead.get("lang", ""), e("lang") or "—")
+    # Поля и галочки идут в том же порядке и с теми же подписями, что в форме на сайте.
+    # Согласие обязательно: без него заявку не принимаем, поэтому оно всегда отмечено.
+    mark = lambda on: "✅" if on else "⬜"
     lines = [
-        "<b>🔔 Новая заявка с сайта</b>",
+        "<b>🔔 Леммус студия — новая заявка с сайта</b> #леммус",
         "",
-        f"<b>Имя:</b> {e('name')}",
-        f"<b>Контакт:</b> {e('contact')}",
         f"<b>Что нужно:</b> {e('topic')}",
-        f"<b>Язык:</b> {lang}",
+        f"<b>Имя:</b> {e('name')}",
+        f"<b>Телефон, email или Telegram:</b> {e('contact')}",
+        f"<b>Сообщение:</b> {e('message')}",
         "",
-        e("message"),
+        f"{mark(True)} {CONSENT_LABEL}",
+        *(f"{mark(lead.get(key))} {label}" for key, label in OPTION_LABELS.items()),
+        "",
+        f"<b>Язык сайта:</b> {lang}",
     ]
-    # Галочки формы: согласие обязательно (без него заявку не принимаем), остальные — пожелания клиента.
-    marks = [label for key, label in OPTION_LABELS.items() if lead.get(key)]
-    if marks:
-        lines += ["", *marks]
     if lead.get("source"):
         # UTM-метки и yclid из рекламы: видно, какая кампания и какой запрос привели клиента.
-        lines += ["", f"<b>📣 Реклама:</b> {e('source')}"]
+        lines.append(f"<b>📣 Реклама:</b> {e('source')}")
     if lead.get("page"):
-        lines += ["", f"<i>{e('page')}</i>"]
+        lines.append(f"<b>Страница:</b> <i>{e('page')}</i>")
     return "\n".join(lines)
 
 
@@ -137,9 +147,10 @@ def save_lead(lead: dict) -> bool:
 
 
 def send_to_telegram(text: str) -> bool:
-    body = json.dumps(
-        {"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
-    ).encode()
+    payload = {"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
+    if THREAD_ID.isdigit():
+        payload["message_thread_id"] = int(THREAD_ID)
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(
         f"https://api.telegram.org/bot{TOKEN}/sendMessage",
         data=body,
@@ -225,13 +236,22 @@ class Handler(BaseHTTPRequestHandler):
         if data is None:
             return
 
-        # Ловушка для ботов: скрытое поле, человек его не видит и не заполняет. Боту отвечаем «ок».
+        # Ловушка для ботов: скрытое поле, человек его не видит и не заполняет. Боту отвечаем «ок»,
+        # но с goal=false: сайт не отправит цель в Метрику, и Директ не спишет деньги за бота.
         if str(data.get("website", "")).strip():
-            return self._reply(200, {"ok": True})
+            return self._reply(200, {"ok": True, "goal": False})
+        elapsed = data.get("elapsed")
+        if isinstance(elapsed, (int, float)) and elapsed < MIN_FILL_MS:
+            return self._reply(422, {"ok": False, "error": "bot"})
 
         lead = {k: str(data.get(k, "")).strip()[:n] for k, n in LIMITS.items()}
-        if not lead["name"] or not lead["contact"] or len(lead["message"]) < 10:
-            return self._reply(422, {"ok": False, "error": "invalid"})
+        # Мусор (9999999999, test@test.ru, «asd») отклоняем: цель «Заявка» не сработает, оплаты не будет.
+        if not name_ok(lead["name"]):
+            return self._reply(422, {"ok": False, "error": "name"})
+        if not contact_ok(lead["contact"]):
+            return self._reply(422, {"ok": False, "error": "contact"})
+        if not message_ok(lead["message"]):
+            return self._reply(422, {"ok": False, "error": "message"})
         # Без согласия на обработку персональных данных заявку не принимаем (152-ФЗ).
         if data.get("consent") is not True:
             return self._reply(422, {"ok": False, "error": "consent"})
@@ -283,6 +303,9 @@ class Handler(BaseHTTPRequestHandler):
         info = brief.clean_brief(data.get("brief"))
         if info is None:
             return self._reply(422, {"ok": False, "error": "invalid"})
+        # КП — тоже платная цель в Директе: без настоящего контакта не готовим.
+        if not contact_ok(info.get("contact", "")):
+            return self._reply(422, {"ok": False, "error": "contact"})
         if not self._brief_ready("kp"):
             return
         lang = str(data.get("lang", "ru"))[:4]

@@ -100,6 +100,8 @@ def chat_system_prompt(lang: str, country: str, city: str) -> str:
 8. Желаемый срок запуска и ориентир по бюджету (по желанию, не настаивай).
 9. Страна или город, где работает бизнес, — от этого зависит расчёт цены.
 10. Контакт для связи: Telegram, телефон или email. Без контакта КП не отправить, спроси обязательно.
+    Контакт должен быть настоящим: телефон (10–12 цифр), email с доменом или Telegram @username. Если он похож
+    на выдумку (9999999999, 123456, test@test.ru, «нет»), вежливо попроси настоящий, иначе КП некуда отправить.
 
 Правила общения:
 — Пиши на {LANG_NAME.get(lang, "русском")} языке; если клиент пишет на другом языке, переходи на его язык.
@@ -119,7 +121,8 @@ def chat_system_prompt(lang: str, country: str, city: str) -> str:
 "project_type": "...", "goal": "...", "audience": "...", "scope": ["...", "..."], "integrations": ["..."],
 "languages": ["..."], "assets": "...", "references": "...", "deadline": "...", "budget": "...", "notes": "..."}}</brief>
 Неизвестные поля оставляй пустыми строками или пустыми списками. Поле country — название страны по-русски.
-Блок <brief> добавляй только один раз и только после подтверждения клиента."""
+Блок <brief> добавляй только после подтверждения клиента. Если после блока ты попросил исправить контакт
+и клиент прислал новый — снова выведи блок <brief> целиком, уже с новым контактом."""
 
 
 def research_prompt(brief: dict, country: str) -> str:
@@ -475,7 +478,7 @@ def telegram_text(brief: dict, result: dict, geo: dict, page: str, source: str) 
     sign = str(kp.get("currency_sign") or kp.get("currency") or "₽")
     total = f"{money(kp.get('total_min'), sign)} – {money(kp.get('total_max'), sign)}"
     lines = [
-        "<b>🤖 Бриф от ИИ-ассистента + КП</b>",
+        "<b>🤖 Леммус студия — бриф от ИИ-ассистента + КП</b> #леммус",
         "",
         f"<b>Имя:</b> {e(brief.get('name'))}",
         f"<b>Контакт:</b> {e(brief.get('contact'))}",

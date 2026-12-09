@@ -8,3 +8,6 @@ out/
 
 # Python
 __pycache__/
+
+# graphify knowledge graph (local, rebuild with: graphify update .)
+graphify-out/

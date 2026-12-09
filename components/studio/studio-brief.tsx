@@ -63,6 +63,8 @@ type BriefUi = {
   failTg: string;
   failForm: string;
   rate: string;
+  /** Сервер не принял контакт из брифа: просим настоящий, ассистент затем пересоберёт бриф. */
+  badContact: string;
   footer: [string, string];
 };
 
@@ -90,6 +92,7 @@ const UI: Record<Locale, BriefUi> = {
     failTg: "Написать в Telegram",
     failForm: "Заполнить форму",
     rate: "Слишком много сообщений подряд. Подождите пару минут и попробуйте снова.",
+    badContact: "Кажется, в контакте ошибка, и КП некуда отправить. Напишите, пожалуйста, настоящий телефон, email или Telegram.",
     footer: ["Отвечает ИИ, он может ошибаться ·", "конфиденциальность"],
   },
   en: {
@@ -115,6 +118,7 @@ const UI: Record<Locale, BriefUi> = {
     failTg: "Message on Telegram",
     failForm: "Use the form",
     rate: "Too many messages in a row. Please wait a couple of minutes and try again.",
+    badContact: "The contact seems to be mistyped, so there is nowhere to send the proposal. Please share a real phone, email or Telegram.",
     footer: ["Answers are AI-generated and may contain mistakes ·", "privacy"],
   },
   tj: {
@@ -140,6 +144,7 @@ const UI: Record<Locale, BriefUi> = {
     failTg: "Навиштан дар Telegram",
     failForm: "Пур кардани форма",
     rate: "Паёмҳо аз ҳад зиёданд. Якчанд дақиқа сабр кунед ва боз кӯшиш кунед.",
+    badContact: "Ба назар мерасад, ки дар тамос хато ҳаст ва пешниҳодро фиристодан ҷое нест. Лутфан телефон, email ё Telegram-и воқеиро нависед.",
     footer: ["Ҷавобҳоро ИИ медиҳад, хато шуданаш мумкин ·", "махфият"],
   },
 };
@@ -271,7 +276,7 @@ export function BriefChat() {
   const makeKp = useCallback(
     async (brief: Brief) => {
       setBusy("kp");
-      const { status, data } = await post<{ ok?: boolean } & Kp>(
+      const { status, data } = await post<{ ok?: boolean; error?: string } & Kp>(
         "/kp",
         { brief, lang: locale, page: window.location.href, source: readAdSource() },
         240000,
@@ -280,6 +285,9 @@ export function BriefChat() {
         const kp: Kp = { url: data.url, title: data.title, total: data.total, duration: data.duration };
         setMessages((m) => [...m, { role: "assistant", kind: "kp", content: u.kpReady, kp }]);
         goal("brief_kp");
+      } else if (data?.error === "contact") {
+        // Обычное сообщение ассистента (не ошибка): остаётся в истории, и модель соберёт бриф заново с новым контактом.
+        setMessages((m) => [...m, { role: "assistant", content: u.badContact }]);
       } else {
         setMessages((m) => [...m, failMessage(status)]);
       }
