@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жемчужина Урала — санаторий на берегу озера Тургояк</title>
+<meta name="description" content="Санаторий «Жемчужина Урала» на берегу Тургояка: 9 программ лечения, номера с видом на озеро, «Все включено» от 4 000 ₽ в сутки.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/aerial.jpg">
+<style>
+:root{
+  --bg:#F1F4F4;        /* лёд */
+  --card:#FFFFFF;
+  --ice:#D9E8EA;       /* прозрачная вода у берега */
+  --lake:#0E3842;      /* глубина Тургояка */
+  --lake-2:#164B57;
+  --pine:#1C342B;      /* хвоя */
+  --muted:#62737A;
+  --line:rgba(14,56,66,.12);
+  --amber:#F3A25B;     /* закат: цены и главное действие */
+  --ink:#0A1B20;
+  --f:"Geologica",system-ui,sans-serif;
+  --wrap:min(1320px,100% - 40px);
+  --r:32px;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 17px/1.55 var(--f);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:var(--wrap);margin-inline:auto}
+h2{font-weight:650;font-size:clamp(40px,6.2vw,96px);line-height:.95;letter-spacing:-.05em;text-wrap:balance}
+h3{font-weight:600;letter-spacing:-.025em}
+.lead{font-size:clamp(17px,1.35vw,20px);color:var(--muted);max-width:32em;font-weight:350}
+section.block{padding:clamp(96px,11vw,168px) 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px 48px;flex-wrap:wrap;margin-bottom:clamp(36px,4vw,56px)}
+.head .lead{margin-top:20px}
+
+/* ---------- кнопки ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:550;font-size:15.5px;text-decoration:none;cursor:pointer;transition:transform .25s var(--ease),background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.amber{background:var(--amber);color:var(--ink)}
+.btn.amber:hover{background:#f6b073}
+.btn.white{background:#fff;color:var(--ink)}
+.btn .dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5}
+
+/* ---------- шапка: плавающая стеклянная пилюля ---------- */
+.hdr{position:fixed;top:14px;left:0;right:0;z-index:50;pointer-events:none}
+.hdr-in{pointer-events:auto;width:var(--wrap);margin-inline:auto;display:flex;align-items:center;gap:8px;height:64px;padding:0 8px 0 20px;border-radius:999px;color:var(--ink);transition:background .4s,color .4s,box-shadow .4s,backdrop-filter .4s}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font-weight:650;letter-spacing:-.03em;font-size:18px;white-space:nowrap}
+.pearl{width:24px;height:24px;border-radius:50%;flex:none;background:radial-gradient(circle at 34% 30%,#fff 0 14%,#e3edf0 32%,#a9c3ca 68%,#7e9ca6 100%);box-shadow:inset -2px -3px 6px rgba(14,56,66,.3)}
+.nav{display:flex;gap:2px}
+.nav a{text-decoration:none;font-size:15px;font-weight:450;padding:9px 15px;border-radius:999px;transition:background .2s}
+.nav a:hover{background:rgba(127,150,155,.16)}
+.hdr-phone{font-weight:550;text-decoration:none;font-size:15px;white-space:nowrap;padding:0 14px}
+.hdr .btn{height:48px;padding:0 22px}
+.hdr.on-photo .hdr-in{color:#fff}
+.hdr.on-photo .btn{background:#fff;color:var(--ink)}
+.hdr.solid .hdr-in{background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 40px -12px rgba(14,56,66,.25),inset 0 0 0 1px rgba(255,255,255,.6)}
+.hdr.solid.dark .hdr-in{background:rgba(14,40,48,.62);color:#fff;box-shadow:0 10px 40px -12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.1)}
+.hdr.solid.dark .btn{background:#fff;color:var(--ink)}
+.burger{display:none;place-items:center;width:48px;height:48px;border-radius:50%;border:0;background:rgba(127,150,155,.18);cursor:pointer;flex:none}
+.burger i,.burger i::before,.burger i::after{display:block;width:16px;height:1.6px;background:currentColor;position:relative;transition:transform .3s var(--ease)}
+.burger i::before,.burger i::after{content:"";position:absolute;left:0}
+.burger i::before{top:-5px}.burger i::after{top:5px}
+.menu-open .burger i{background:transparent}.menu-open .burger i::before{transform:translateY(5px) rotate(45deg)}.menu-open .burger i::after{transform:translateY(-5px) rotate(-45deg)}
+.mnav{position:fixed;inset:0;z-index:45;background:var(--lake);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:100px 28px 40px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.mnav a{font-weight:600;font-size:40px;letter-spacing:-.04em;line-height:1.2;text-decoration:none}
+.mnav a.tel{font-size:20px;font-weight:450;letter-spacing:0;margin-top:28px;opacity:.8}
+.menu-open .mnav{opacity:1;visibility:visible}
+.menu-open .hdr-in{color:#fff;background:none!important;box-shadow:none!important}
+
+/* ---------- интро: пролёт сквозь букву ---------- */
+.intro{position:relative;height:300vh;background:var(--bg)}
+.intro-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.intro-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.2);will-change:transform}
+.intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,26,32,.4) 0%,rgba(8,26,32,0) 26%,rgba(8,26,32,0) 42%,rgba(8,26,32,.82) 100%),linear-gradient(90deg,rgba(8,26,32,.5),rgba(8,26,32,0) 62%);opacity:0}
+.intro-mask{position:absolute;inset:0;background:var(--bg);mix-blend-mode:screen;display:grid;place-items:center;backface-visibility:hidden}
+.intro-word{font-weight:800;font-size:clamp(64px,21vw,360px);line-height:.8;letter-spacing:-.06em;color:#000;white-space:nowrap;text-transform:uppercase;padding:.06em 0}
+.intro-cap{position:absolute;inset:0;pointer-events:none}
+.intro-cap .row{width:var(--wrap);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;position:absolute;left:50%;transform:translateX(-50%)}
+.intro-cap .top{top:calc(50% - clamp(64px,21vw,360px)*.72)}
+.intro-cap .bot{top:calc(50% + clamp(64px,21vw,360px)*.56)}
+.intro-cap p{font-size:clamp(14px,1.2vw,17px);color:var(--muted);max-width:22em;font-weight:400}
+.intro-cap .top p:first-child{color:var(--ink);font-weight:550}
+.intro-cap .bot p:last-child{text-align:right}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:28px;height:44px;border-radius:999px;border:1.5px solid rgba(98,115,122,.5)}
+.scroll-hint::after{content:"";position:absolute;left:50%;top:9px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--muted);animation:wheel 1.8s var(--ease) infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
+
+.hero{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;padding:96px 0 clamp(16px,4vh,48px);opacity:0;pointer-events:none}
+.hero.live{pointer-events:auto}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 40px;flex-wrap:wrap}
+.hero h1{font-weight:650;font-size:clamp(38px,min(7.2vw,11vh),118px);line-height:.92;letter-spacing:-.055em;max-width:9.5em}
+.hero .sub{font-size:clamp(15px,min(1.3vw,2.3vh),19px);max-width:22em;flex:0 1 22em;text-shadow:0 1px 14px rgba(6,20,26,.55);font-weight:350;opacity:.92;padding-bottom:6px}
+.rating{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;padding:7px 14px 7px 8px;border-radius:999px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.rating b{background:var(--amber);color:var(--ink);border-radius:999px;padding:2px 10px;font-weight:600}
+
+.book{margin-top:clamp(14px,3.2vh,32px);display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;background:rgba(255,255,255,.95);color:var(--ink);border-radius:999px;padding:8px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.book label{display:flex;flex-direction:column;padding:clamp(4px,.9vh,8px) 24px;border-radius:999px;cursor:pointer;position:relative;transition:background .2s}
+.book label:hover{background:var(--bg)}
+.book label+label::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.book label span{font-size:12.5px;color:var(--muted)}
+.book input,.book select{min-width:0;border:0;background:none;font-weight:550;font-size:16px;outline:none;width:100%;padding:2px 0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.book label:focus-within{outline:2px solid var(--amber);outline-offset:-2px}
+.book .btn{height:clamp(48px,7vh,60px);padding:0 32px;font-size:16px}
+.book-note{margin-top:clamp(8px,1.6vh,14px);font-size:15px;font-weight:350}
+.book-note b{color:#FFC690;font-weight:550}
+
+/* ---------- лечение: бенто ---------- */
+.cure-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(200px,auto);gap:14px}
+.tile{border-radius:var(--r);background:var(--card);padding:26px;position:relative;overflow:hidden}
+.ph{padding:0;color:#fff;display:flex;align-items:flex-end}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.ph:hover img{transform:scale(1.04)}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(8,26,32,.75))}
+.ph figcaption{position:relative;z-index:1;padding:24px 26px;font-size:15px;font-weight:350;max-width:26em}
+.ph figcaption b{display:block;font-size:22px;font-weight:600;letter-spacing:-.025em;margin-bottom:4px}
+.ph.big{grid-column:span 2;grid-row:span 2}
+.prog{display:flex;flex-direction:column;justify-content:space-between;gap:18px;cursor:default;transition:background .35s var(--ease),color .35s}
+.prog .ic{width:44px;height:44px;border-radius:14px;background:var(--ice);display:grid;place-items:center;transition:background .35s}
+.prog .ic svg{width:22px;height:22px;stroke:var(--lake);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .35s}
+.prog h3{font-size:21px;line-height:1.15}
+.prog p{font-size:14.5px;color:var(--muted);margin-top:8px;line-height:1.45;transition:color .35s}
+.prog:hover{background:var(--lake);color:#fff}
+.prog:hover p{color:rgba(255,255,255,.75)}
+.prog:hover .ic{background:rgba(255,255,255,.12)}
+.prog:hover .ic svg{stroke:#fff}
+.before{grid-column:span 2;background:var(--lake);color:#fff;padding:30px}
+.before h3{font-size:24px;margin-bottom:18px}
+.before ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:s}
+.before li{counter-increment:s;background:rgba(255,255,255,.08);border-radius:20px;padding:16px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.75)}
+.before li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--ink);font-weight:650;font-size:14px;margin-bottom:12px}
+.before li b{display:block;color:#fff;font-weight:550;font-size:15px;margin-bottom:4px}
+.procs{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.procs span:first-child{font-size:14.5px;color:var(--muted);margin-right:8px}
+.chip{padding:9px 16px;border-radius:999px;background:var(--card);font-size:14.5px;font-weight:450}
+
+/* ---------- сутки на озере ---------- */
+.day{position:relative;height:420vh;background:var(--ink);color:#fff}
+.day-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:14px}
+.day-frame{position:relative;width:100%;height:100%;border-radius:var(--r);overflow:hidden}
+.day-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1s var(--ease),transform 6s linear}
+.day-img.on{opacity:1;transform:scale(1)}
+.day-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,20,26,.7) 0%,rgba(6,20,26,.25) 45%,rgba(6,20,26,0) 70%),linear-gradient(0deg,rgba(6,20,26,.9) 0%,rgba(6,20,26,.55) 30%,transparent 60%)}
+.day-ui{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(96px,13vh,128px) clamp(24px,5vw,72px) clamp(20px,4.5vh,48px)}
+.day-kicker{display:inline-flex;font-size:14px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-bottom:clamp(10px,2vh,22px)}
+.day-time{font-weight:250;font-size:min(13vw,25vh);line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.day-list{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,28px)}
+.day-list li{position:relative;padding-top:clamp(14px,2vh,20px);opacity:.42;transition:opacity .5s var(--ease)}
+.day-list li.on{opacity:1}
+.day-list li.done{opacity:.62}
+.day-list .bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+.day-list .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--amber);border-radius:3px}
+.day-list .t{display:block;font-size:13.5px;opacity:.8;margin-bottom:6px}
+.day-list .t b{font-weight:550;font-variant-numeric:tabular-nums;margin-right:6px}
+.day-list h3{font-size:clamp(18px,1.6vw,23px);line-height:1.15;margin-bottom:6px}
+.day-list p{font-size:14.5px;line-height:1.45;font-weight:350;opacity:.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- номера ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:var(--card);border-radius:999px}
+.filter{height:44px;padding:0 20px;border-radius:999px;border:0;background:none;cursor:pointer;font-size:15px;font-weight:500;transition:background .25s,color .25s}
+.filter:hover{background:var(--bg)}
+.filter[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rooms{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start}
+.room-photo{position:sticky;top:96px;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;max-height:calc(100vh - 120px);width:100%;background:var(--lake)}
+.room-photo>img{width:100%;height:100%;object-fit:cover}
+.room-card{position:absolute;left:14px;bottom:14px;right:14px;display:flex;gap:16px;align-items:center;color:#fff;font-size:15px;background:rgba(10,30,36,.55);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-radius:22px;padding:10px;transition:opacity .3s,transform .4s var(--ease);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.room-card img{width:132px;height:84px;object-fit:cover;border-radius:14px;flex:none}
+.room-card img[hidden]{display:none}
+.room-card div{padding:4px 8px}
+.room-card b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;margin-bottom:2px}
+.room-card span{opacity:.8;font-weight:350}
+.room-card.swap{opacity:0;transform:translateY(8px)}
+.room-list{list-style:none;display:grid;gap:8px}
+.room{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:18px 22px;border-radius:22px;background:var(--card);cursor:pointer;transition:background .25s,color .25s,transform .3s var(--ease)}
+.room[hidden]{display:none}
+.room h3{font-size:19px}
+.room p{grid-column:1;color:var(--muted);font-size:14.5px;font-weight:350}
+.room .tags{grid-row:1/3;grid-column:2;display:flex;gap:6px;justify-content:flex-end}
+.tag{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--bg);white-space:nowrap;font-weight:450}
+.tag.lake{background:var(--ice);color:var(--lake)}
+.room:hover{transform:translateX(4px)}
+.room.active{background:var(--lake);color:#fff}
+.room.active p{color:rgba(255,255,255,.7)}
+.room.active .tag{background:rgba(255,255,255,.14);color:#fff}
+.rooms-foot{margin-top:14px;padding:22px;border-radius:22px;background:var(--ice);display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.rooms-foot p{color:var(--lake);font-size:15px;max-width:26em}
+.rooms-empty{padding:24px;color:var(--muted)}
+
+/* ---------- досуг ---------- */
+.leisure{background:var(--pine);color:#fff}
+.leisure .lead{color:rgba(255,255,255,.7)}
+.seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:999px;padding:6px;position:relative}
+.seg button{position:relative;z-index:1;height:46px;padding:0 28px;border:0;background:none;border-radius:999px;cursor:pointer;font-weight:550;color:rgba(255,255,255,.75);transition:color .3s}
+.seg button[aria-pressed="true"]{color:var(--pine)}
+.seg i{position:absolute;top:6px;bottom:6px;left:0;border-radius:999px;background:#fff;transition:transform .45s var(--ease),width .45s var(--ease)}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(180px,19vw,280px);gap:14px}
+.fig{position:relative;border-radius:var(--r);overflow:hidden;background:#15291f}
+.fig:nth-child(1){grid-column:span 2;grid-row:span 2}
+.fig:nth-child(4),.fig:nth-child(5),.fig:nth-child(6){grid-column:span 2}
+.fig img{width:100%;height:100%;object-fit:cover;transition:opacity .5s var(--ease),transform .9s var(--ease)}
+.fig:hover img{transform:scale(1.04)}
+.fig figcaption{position:absolute;left:14px;bottom:14px;padding:10px 16px;border-radius:18px;background:rgba(10,28,22,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:15px;font-weight:550;transition:opacity .4s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.fig figcaption small{display:block;font-weight:350;opacity:.8;font-size:13.5px}
+.bento.fading img,.bento.fading figcaption{opacity:0}
+.bento.fading img{transform:scale(1.05)}
+
+/* ---------- акции ---------- */
+.offers{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+.feature{position:relative;border-radius:var(--r);overflow:hidden;color:#fff;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,3vw,40px)}
+.feature>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.feature::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,26,32,.1) 0%,rgba(8,26,32,.5) 40%,rgba(8,26,32,.92));z-index:1}
+.feature>*:not(img){position:relative;z-index:2}
+.feature .pill{align-self:flex-start;margin-bottom:auto;font-size:13.5px;padding:7px 14px;border-radius:999px;background:var(--amber);color:var(--ink);font-weight:550}
+.feature h3{font-size:clamp(32px,3.4vw,52px);line-height:.98;letter-spacing:-.045em;margin:24px 0 14px;max-width:10em}
+.feature p{opacity:.85;max-width:28em;font-weight:350}
+.big-price{font-size:clamp(34px,3.4vw,52px);font-weight:600;letter-spacing:-.045em;margin-top:22px;line-height:1}
+.big-price small{font-size:16px;font-weight:400;letter-spacing:0;opacity:.75;margin-left:6px}
+.bonus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.bonus div{background:rgba(255,255,255,.12);border-radius:20px;padding:14px 16px;font-size:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);font-weight:350}
+.bonus b{display:block;font-size:24px;font-weight:600;letter-spacing:-.03em}
+.feature .dates{margin-top:16px;font-size:13.5px;opacity:.7}
+.ocards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ocard{background:var(--card);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:6px;transition:transform .3s var(--ease)}
+.ocard:hover{transform:translateY(-3px)}
+.ocard h3{font-size:20px;line-height:1.15}
+.ocard p{color:var(--muted);font-size:14.5px;font-weight:350}
+.ocard .price{color:var(--lake);margin-top:auto;padding-top:18px;font-size:28px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.ocard .price small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:6px}
+.ocard.ice{background:var(--ice)}
+.ocard.ice .price{color:var(--lake)}
+
+/* ---------- дорога ---------- */
+.road-card{background:var(--card);border-radius:var(--r);padding:clamp(28px,4vw,56px);display:grid;grid-template-columns:4fr 8fr;gap:clamp(32px,5vw,80px);align-items:center}
+.road-card h2{font-size:clamp(36px,4.4vw,64px)}
+.road-card .lead{margin-top:16px}
+.route{position:relative;height:150px}
+.route .axis{position:absolute;left:0;right:0;top:66px;height:3px;border-radius:3px;background:var(--bg)}
+.route .axis i{position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,var(--lake),var(--lake-2));transform-origin:left;transform:scaleX(0);transition:transform 1.6s var(--ease)}
+.route.in .axis i{transform:scaleX(1)}
+.stop{position:absolute;top:0;transform:translateX(-50%);text-align:center;width:120px;opacity:0;transition:opacity .5s}
+.route.in .stop{opacity:1}
+.stop b{display:block;font-size:30px;font-weight:600;letter-spacing:-.04em;line-height:1;color:var(--lake)}
+.stop small{display:block;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.stop::after{content:"";position:absolute;left:50%;top:59px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--lake)}
+.stop span{display:block;margin-top:38px;font-size:15px;font-weight:500}
+.stop.home::after{background:var(--amber);box-shadow:0 0 0 3px var(--amber),0 0 0 10px rgba(243,162,91,.25)}
+.stop.home b{font-size:16px;color:var(--ink);line-height:30px}
+
+/* ---------- контакты ---------- */
+.block.contact{padding:0 0 12px}
+.contact-card{background:var(--lake);color:#fff;border-radius:var(--r);padding:clamp(28px,4.5vw,64px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5vw,80px);overflow:hidden;position:relative}
+.contact-card::before{content:"";position:absolute;width:640px;height:640px;right:-200px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(217,232,234,.16),transparent 65%);pointer-events:none}
+.contact .lead{color:rgba(255,255,255,.7);margin:18px 0 36px}
+.cinfo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cinfo div{background:rgba(255,255,255,.07);border-radius:20px;padding:16px 18px}
+.cinfo div.wide{grid-column:span 2}
+.cinfo small{display:block;font-size:13px;opacity:.6;margin-bottom:4px}
+.cinfo a,.cinfo p{font-size:16px;text-decoration:none;font-weight:400}
+.cinfo a.big{font-size:clamp(24px,2.4vw,34px);font-weight:600;letter-spacing:-.035em}
+.form{background:#fff;color:var(--ink);border-radius:26px;padding:clamp(22px,3vw,36px);display:grid;gap:12px;align-self:start;position:relative}
+.form h3{font-size:26px}
+.form .hint{color:var(--muted);font-size:15px;margin-bottom:4px;font-weight:350}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--muted)}
+.field input,.field select{height:54px;border:0;border-radius:16px;padding:0 18px;background:var(--bg);color:var(--ink);font-size:16px;width:100%;min-width:0;transition:box-shadow .2s}
+.field input:focus,.field select:focus{outline:none;box-shadow:0 0 0 2px var(--lake)}
+.field select{-webkit-appearance:none;appearance:none;padding-right:44px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230E3842' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 18px center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.consent{display:flex;gap:12px;font-size:13.5px;color:var(--muted);align-items:center;min-height:44px;cursor:pointer}
+.consent input{accent-color:var(--lake);width:20px;height:20px;flex:none}
+.form .btn{height:58px;font-size:16px}
+.form-msg{font-size:15px}.form-msg:empty{display:none}
+.form-msg.ok{color:var(--pine);font-weight:550}
+.form-msg.err{color:#B0402C}
+
+footer{padding:36px 0 48px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+footer .credit b{color:var(--ink)}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1180px){
+  .nav,.hdr-phone{display:none}
+  .burger{display:inline-grid}
+  .cure-grid{grid-template-columns:repeat(2,1fr)}
+  .before{grid-column:span 2}
+  .rooms,.offers,.road-card,.contact-card{grid-template-columns:1fr}
+  .room-photo{aspect-ratio:auto;height:auto;background:none;border-radius:0;position:sticky;top:86px;z-index:3;max-height:none;overflow:visible}
+  .room-photo>img{display:none}
+  .room-card{position:relative;inset:auto;background:var(--ink)}
+  .feature{min-height:520px}
+}
+@media (max-width:720px){
+  body{font-size:16px}
+  .hdr{top:10px}
+  .hdr-in{height:58px;padding-left:16px}
+  .hdr .btn{display:none}
+  .burger{width:44px;height:44px}
+  .brand{font-size:16px}
+  .intro-shade{background:linear-gradient(180deg,rgba(8,26,32,.5) 0%,rgba(8,26,32,.1) 22%,rgba(8,26,32,.55) 50%,rgba(8,26,32,.92) 100%)}
+  .intro-cap .row{flex-direction:column;align-items:flex-start;gap:4px}
+  .intro-cap .top{top:calc(50% - 120px)}
+  .intro-cap .bot{top:calc(50% + 60px)}
+  .intro-cap .bot p:last-child{text-align:left}
+  .hero-top{display:block}
+  .hero .sub{margin-top:16px}
+  .book{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:26px;margin-top:22px}
+  .book label{padding:8px 16px;border-radius:18px}
+  .book label+label::before{display:none}
+  .book label.guests{grid-column:1/-1}
+  .book .btn{grid-column:1/-1;height:54px}
+  .cure-grid{grid-template-columns:1fr;grid-auto-rows:auto}
+  .ph.big{grid-column:auto;grid-row:auto;min-height:300px}
+  .ph{min-height:220px}
+  .before{grid-column:auto}
+  .before ol{grid-template-columns:1fr}
+  .bento{grid-template-columns:1fr 1fr;grid-auto-rows:170px}
+  .fig:nth-child(1){grid-column:span 2;grid-row:span 1}
+  .fig:nth-child(4),.fig:nth-child(5){grid-column:span 1}
+  .fig:nth-child(6){grid-column:span 2}
+  .fig figcaption{left:8px;bottom:8px;right:8px;font-size:14px;padding:8px 12px}
+  .room{grid-template-columns:1fr;padding:16px 18px}
+  .room .tags{grid-row:auto;grid-column:1;justify-content:flex-start;margin-top:6px}
+  .ocards,.bonus,.two,.cinfo{grid-template-columns:1fr}
+  .cinfo div.wide{grid-column:auto}
+  .route{height:auto;display:grid;gap:8px}
+  .route .axis{display:none}
+  .stop{position:static;transform:none;width:auto;text-align:left;display:flex;align-items:baseline;gap:10px;opacity:1;background:var(--bg);border-radius:16px;padding:14px 16px}
+  .stop::after{display:none}
+  .stop small{margin:0;order:2}
+  .stop span{margin:0 0 0 auto;order:3}
+  .stop.home small{display:none}
+  .day-stage{padding:8px}
+  .day-time{font-size:min(24vw,15vh)}
+  .day-list{grid-template-columns:1fr;gap:0}
+  .day-list li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline;padding:10px 0 10px 16px}
+  .day-list .bar{top:10px;bottom:10px;left:0;right:auto;width:3px;height:auto}
+  .day-list .bar i{inset:0 0 auto 0;width:auto!important;height:var(--h,0)}
+  .day-list .t{margin:0}
+  .day-list h3{font-size:18px;margin:0}
+  .day-list p{grid-column:1/-1;display:none;margin-top:6px}
+  .day-list li.on p{display:-webkit-box}
+}
+@media (max-height:600px) and (min-width:721px){.hero .sub{display:none}}
+@media (max-height:720px) and (min-width:721px){.day-list p{-webkit-line-clamp:2}.day-kicker{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .intro{height:auto}
+  .intro-stage{position:relative}
+  .intro-mask,.intro-cap,.scroll-hint{display:none}
+  .intro-photo{transform:none}
+  .intro-shade,.hero{opacity:1}
+  .hero{pointer-events:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#top" aria-label="Жемчужина Урала, на главную"><span class="pearl" aria-hidden="true"></span>Жемчужина Урала</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#cure">Лечение</a><a href="#rooms">Номера</a><a href="#leisure">Отдых</a><a href="#offers">Акции</a><a href="#contact">Контакты</a>
+    </nav>
+    <a class="hdr-phone" href="tel:+73517007505">+7 351 700-75-05</a>
+    <a class="btn" href="#contact">Забронировать</a>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mnav"><i></i></button>
+  </div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Меню">
+  <a href="#cure">Лечение</a><a href="#rooms">Номера</a><a href="#leisure">Отдых</a><a href="#offers">Акции</a><a href="#contact">Контакты</a>
+  <a class="tel" href="tel:+73517007505">+7 351 700-75-05</a>
+  <a class="btn amber" href="#contact" style="margin-top:20px;align-self:flex-start;font-size:16px;letter-spacing:0">Забронировать</a>
+</nav>
+
+<main id="top">
+  <!-- Интро: слово-окно в озеро, пролёт сквозь букву -->
+  <section class="intro" id="intro">
+    <div class="intro-stage">
+      <img class="intro-photo" id="introPhoto" src="img/aerial.jpg" alt="Корпус санатория среди соснового леса на берегу озера Тургояк, вид с высоты">
+      <div class="intro-shade" id="introShade"></div>
+      <div class="intro-mask" id="introMask" aria-hidden="true"><span class="intro-word" id="introWord">Тургояк</span></div>
+      <div class="intro-cap" id="introCap" aria-hidden="true">
+        <div class="row top"><p>Санаторий «Жемчужина Урала»</p><p>Челябинская область</p></div>
+        <div class="row bot"><p>Сосновый лес и вода, которую сравнивают с байкальской</p><p>120 км от Челябинска</p></div>
+      </div>
+      <div class="scroll-hint" id="scrollHint" aria-hidden="true"></div>
+
+      <div class="hero" id="hero">
+        <div class="wrap">
+          <div class="hero-top">
+            <h1>Санаторий на&nbsp;берегу Тургояка</h1>
+            <p class="sub">Лечение по 9 программам, номера с видом на озеро и лес, питание по рекомендациям диетолога.</p>
+          </div>
+          <form class="book" id="book" aria-label="Подбор дат">
+            <label><span>Заезд</span><input type="date" id="dIn" required></label>
+            <label><span>Выезд</span><input type="date" id="dOut" required></label>
+            <label class="guests"><span>Гостей</span>
+              <select id="guests"><option>1 взрослый</option><option selected>2 взрослых</option><option>2 взрослых и ребёнок</option><option>3 взрослых</option><option>Мама и ребёнок</option></select>
+            </label>
+            <button class="btn amber" type="submit">Узнать цену</button>
+          </form>
+          <p class="book-note" id="bookNote" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Лечение -->
+  <section class="block" id="cure">
+    <div class="wrap">
+      <div class="head">
+        <h2>Лечение, которое подбирает врач</h2>
+        <p class="lead">Врач санатория смотрит вашу санаторно-курортную карту и в первые сутки назначает процедуры. Дальше всё идёт по графику.</p>
+      </div>
+      <div class="cure-grid" id="cureGrid">
+        <figure class="tile ph big"><img src="img/inhalation.jpg" alt="Гостья санатория на ингаляции в лечебном корпусе" loading="lazy"><figcaption><b>Лечебный корпус в главном здании</b>Процедуры в двух минутах от номера, без выхода на мороз.</figcaption></figure>
+        <!-- программы вставляются скриптом -->
+        <div class="tile before" id="before">
+          <h3>Перед поездкой</h3>
+          <ol>
+            <li><b>Санаторно-курортная карта</b>Не раньше чем за 30 дней до заезда. Без неё лечение не назначают.</li>
+            <li><b>Справка для бассейна</b>Форма 083/4-89, действует до 6 месяцев.</li>
+            <li><b>Паспорт</b>Процедуры идут по графику, кроме воскресений и праздников.</li>
+          </ol>
+        </div>
+        <figure class="tile ph"><img src="img/reception.jpg" alt="Администратор на ресепшене главного корпуса" loading="lazy"><figcaption><b>Ресепшен</b>Поможет с расписанием процедур</figcaption></figure>
+      </div>
+      <div class="procs">
+        <span>Процедуры</span>
+        <span class="chip">Озонотерапия</span><span class="chip">Водные процедуры</span><span class="chip">Физиотерапия</span><span class="chip">Массаж</span><span class="chip">Природные факторы</span><span class="chip">Прессотерапия</span><span class="chip">Фитобар</span><span class="chip">Косметология и SPA</span><span class="chip">Врачи-специалисты</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Сутки на озере -->
+  <section class="day" id="day" aria-label="Один день в санатории">
+    <div class="day-stage">
+      <div class="day-frame">
+        <img class="day-img on" src="img/breakfast.jpg" alt="">
+        <img class="day-img" src="img/sup.jpg" alt="" loading="lazy">
+        <img class="day-img" src="img/sunset-pier.jpg" alt="" loading="lazy">
+        <img class="day-img" src="img/night.jpg" alt="" loading="lazy">
+        <div class="day-ui">
+          <div>
+            <p class="day-kicker">Один день на Тургояке</p>
+            <div class="day-time" id="dayTime" aria-hidden="true">08:30</div>
+          </div>
+          <ol class="day-list" id="dayList">
+            <li class="on"><span class="bar" aria-hidden="true"><i></i></span><span class="t"><b>08:30</b>утро</span><h3>Завтрак у окна над водой</h3><p>Меню по рекомендациям диетолога, продукты с фермерских хозяйств.</p></li>
+            <li><span class="bar" aria-hidden="true"><i></i></span><span class="t"><b>13:00</b>день</span><h3>Озеро после процедур</h3><p>Сап-борды, лодки, катамараны и парусная яхта на пирсе.</p></li>
+            <li><span class="bar" aria-hidden="true"><i></i></span><span class="t"><b>20:40</b>вечер</span><h3>Закат с пирса</h3><p>Солнце садится за горы. Зимой топят баню у проруби.</p></li>
+            <li><span class="bar" aria-hidden="true"><i></i></span><span class="t"><b>23:30</b>ночь</span><h3>Огни над водой</h3><p>Корпус отражается в озере, в кинотеатре вечерний сеанс.</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Номера -->
+  <section class="block" id="rooms">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2>15 вариантов размещения</h2>
+          <p class="lead">От стандартного номера с балконом до трёхкомнатного «Делюкса» с кухней и коттеджа с камином.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Фильтр номеров">
+          <button class="filter" aria-pressed="true" data-f="all">Все</button>
+          <button class="filter" aria-pressed="false" data-f="lake">Вид на озеро</button>
+          <button class="filter" aria-pressed="false" data-f="two">2+ комнаты</button>
+          <button class="filter" aria-pressed="false" data-f="fire">С камином</button>
+        </div>
+      </div>
+      <div class="rooms">
+        <figure class="room-photo">
+          <img src="img/room.jpg" alt="Номер «Стандарт улучшенный»: двуспальная кровать, деревянный пол, светлые стены" loading="lazy">
+          <figcaption class="room-card" id="roomCard" aria-live="polite">
+            <img id="roomThumb" alt="" hidden>
+            <div><b id="roomName">Стандарт улучшенный</b><span id="roomCap">После ремонта, двуспальная кровать, душевая кабина</span></div>
+          </figcaption>
+        </figure>
+        <div>
+          <ul class="room-list" id="roomList"></ul>
+          <p class="rooms-empty" id="roomsEmpty" hidden>Таких номеров нет. Снимите фильтр, чтобы увидеть все варианты.</p>
+          <div class="rooms-foot">
+            <p>Стоимость зависит от дат и программы. Менеджер назовёт цену и проверит свободные номера.</p>
+            <a class="btn" href="#contact">Подобрать номер</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Досуг -->
+  <section class="block leisure" id="leisure">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2>Чем заняться между процедурами</h2>
+          <p class="lead">Зимой и летом здесь разный отдых. Выберите сезон своей поездки.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Сезон">
+          <i id="segPill"></i>
+          <button aria-pressed="true" data-s="winter">Зима</button>
+          <button aria-pressed="false" data-s="summer">Лето</button>
+        </div>
+      </div>
+      <div class="bento" id="bento"></div>
+    </div>
+  </section>
+
+  <!-- Акции -->
+  <section class="block" id="offers" style="padding-bottom:clamp(56px,6vw,96px)">
+    <div class="wrap">
+      <div class="head"><h2>Акции сезона</h2></div>
+      <div class="offers">
+        <article class="feature">
+          <img src="img/sunset.jpg" alt="Закат над Тургояком, парусная лодка на воде" loading="lazy">
+          <span class="pill">Все включено</span>
+          <h3>Отдыхайте дольше, платите меньше</h3>
+          <p>Проживание, питание и лечение в одной путёвке. Чем дольше остаётесь, тем больше суток в подарок.</p>
+          <p class="big-price">от&nbsp;4&nbsp;000&nbsp;₽<small>в сутки</small></p>
+          <div class="bonus">
+            <div><b>+1 сутки</b>при путёвке от&nbsp;5 до&nbsp;9&nbsp;суток</div>
+            <div><b>+2 суток</b>при путёвке от&nbsp;10&nbsp;суток</div>
+          </div>
+          <p class="dates">До&nbsp;31&nbsp;декабря 2026 и&nbsp;с&nbsp;10&nbsp;января по&nbsp;1&nbsp;июня 2027</p>
+        </article>
+        <div class="ocards">
+          <article class="ocard ice"><h3>Новый год «Парад звёзд»</h3><p>Праздничная программа на озере</p><p class="price">от&nbsp;36&nbsp;000&nbsp;₽<small>на человека</small></p></article>
+          <article class="ocard"><h3>Январские каникулы</h3><p>Анимация, каток, программа для детей</p><p class="price">от&nbsp;13&nbsp;000&nbsp;₽<small>в сутки за двоих</small></p></article>
+          <article class="ocard"><h3>Баня по-тургоякски</h3><p>Третий час в&nbsp;подарок, <span style="white-space:nowrap">1–30&nbsp;декабря</span>, будни</p><p class="price">от&nbsp;3&nbsp;500&nbsp;₽<small>в час</small></p></article>
+          <article class="ocard"><h3>Мать и дитя</h3><p>Отдых и лечение для мамы с ребёнком</p><p class="price">от&nbsp;6&nbsp;150&nbsp;₽<small>в сутки</small></p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Как добраться -->
+  <section class="block" id="road" style="padding-top:0">
+    <div class="wrap road-card">
+      <div>
+        <h2>Ближе, чем кажется</h2>
+        <p class="lead">Тургоякское лесничество, рядом с Миассом. Парковка на территории.</p>
+      </div>
+      <div class="route" id="route" role="list" aria-label="Расстояние до санатория">
+        <div class="axis"><i></i></div>
+        <div class="stop home" role="listitem" style="left:4%"><small>&nbsp;</small><b>Тургояк</b><span>Санаторий</span></div>
+        <div class="stop" role="listitem" style="left:24%;transition-delay:.3s"><small>км</small><b>120</b><span>Челябинск</span></div>
+        <div class="stop" role="listitem" style="left:47%;transition-delay:.6s"><small>км</small><b>250</b><span>Екатеринбург</span></div>
+        <div class="stop" role="listitem" style="left:62%;transition-delay:.8s"><small>км</small><b>315</b><span>Уфа</span></div>
+        <div class="stop" role="listitem" style="left:93%;transition-delay:1.2s"><small>км</small><b>536</b><span>Тюмень</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Контакты -->
+  <section class="block contact" id="contact">
+    <div class="wrap contact-card">
+      <div>
+        <h2>Забронируйте отдых</h2>
+        <p class="lead">Оставьте телефон: менеджер перезвонит, подберёт номер и программу лечения.</p>
+        <div class="cinfo">
+          <div class="wide"><small>Отдел бронирования</small><a class="big" href="tel:+73517007505">+7 351 700-75-05</a></div>
+          <div class="wide"><small>Почта</small><a href="mailto:info@ural-pearl.ru">info@ural-pearl.ru</a></div>
+          <div><small>Санаторий</small><p>Миасс, Тургоякское лесничество, 44 квартал</p></div>
+          <div><small>Офис в Челябинске, пн–пт 10:00–17:30</small><p>ул. Пушкина, 65</p></div>
+        </div>
+      </div>
+      <form class="form" id="lead" novalidate>
+        <h3>Заявка на бронирование</h3>
+        <p class="hint" id="leadHint">Перезвоним в рабочее время отдела бронирования.</p>
+        <label class="field">Имя<input name="name" autocomplete="name" required></label>
+        <label class="field">Телефон<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7" required></label>
+        <div class="two">
+          <label class="field">Заезд<input name="in" type="date" id="fIn"></label>
+          <label class="field">Выезд<input name="out" type="date" id="fOut"></label>
+        </div>
+        <label class="field">Что интересует
+          <select name="goal"><option>Отдых «Все включено»</option><option>Лечение по программе</option><option>Новый год и каникулы</option><option>Баня на берегу</option><option>Корпоратив или свадьба</option></select>
+        </label>
+        <label class="consent"><input type="checkbox" name="consent" required> Согласен на обработку персональных данных</label>
+        <button class="btn amber" type="submit">Отправить заявку</button>
+        <p class="form-msg" id="leadMsg" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© Санаторий «Жемчужина Урала». Концепт главной страницы, данные с ural-pearl.ru на декабрь 2026.</span>
+    <a href="https://vk.com/sanatorii_uralpearl" target="_blank" rel="noopener">ВКонтакте<span class="sr-only"> (откроется в новой вкладке)</span></a>
+    <a class="credit" href="https://lemmus.studio/?utm_source=demo&amp;utm_medium=credit&amp;utm_campaign=ural-pearl" target="_blank" rel="noopener">Разработка <b>Lemmus.</b><span class="sr-only"> (откроется в новой вкладке)</span></a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ---------- данные ---------- */
+  const IC = {
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M5 12h4l1.5-3 3 6 1.5-3h4"/>',
+    spine: '<path d="M12 3v18"/><path d="M8 6h8M7 10h10M8 14h8M9 18h6"/>',
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5h5M12 12v5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    pair: '<circle cx="8.5" cy="8" r="3"/><circle cx="15.5" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5M13 15.3c.8-.2 1.6-.3 2.5-.3 3 0 5.5 2 5.5 5"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    child: '<circle cx="12" cy="6" r="3"/><path d="M12 9v6M8 12h8M9.5 21l2.5-6 2.5 6"/>',
+    leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>',
+    plus: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'
+  };
+  const programs = [
+    ['heart', 'Сердце и сосуды', 'При повышенном давлении и нагрузке на сердце. Кардиолог, физиотерапия, прогулки по лесу.'],
+    ['spine', 'Позвоночник и суставы', 'При болях в спине и суставах. Массаж, водные процедуры, лечебная физкультура.'],
+    ['drop', 'Стоп-диабет', 'Питание по рекомендациям диетолога, движение и наблюдение врача.'],
+    ['sun', 'Активное долголетие', 'Для старшего поколения: сон, подвижность, общее укрепление здоровья.'],
+    ['pair', 'Мужское и женское здоровье', 'Консультации профильных врачей и процедуры по их назначению.'],
+    ['moon', 'Антистресс и здоровый сон', 'Тишина, лес, массаж, фитобар и процедуры для нервной системы.'],
+    ['child', 'Здоровый малыш', 'Детская программа: иммунитет, бассейн, свежий воздух.'],
+    ['leaf', 'Лёгкое дыхание', 'Ингаляции и процедуры для органов дыхания на сосновом воздухе.'],
+    ['plus', 'Общетерапевтическая', 'Если карты нет: базовые процедуры после осмотра терапевта.']
+  ];
+  const R = (n, d, tags, img) => ({ n, d, tags, img });
+  const rooms = [
+    R('Стандарт', 'Одна комната, две односпальные кровати, балкон, душ', [], 't-standard'),
+    R('Стандарт +', 'Двуспальная кровать, холодильник, шкаф', [], 't-standard'),
+    R('Стандарт улучшенный', 'После ремонта, двуспальная кровать, душевая кабина', [], 'room'),
+    R('Студия', 'Гостиная с мягким уголком и спальня', ['two'], 'room'),
+    R('Студия + 425, 427', 'Большая комната, ванна', [], 'room'),
+    R('Студия + двухкомнатная', 'Две комнаты, ванна', ['two'], 'room'),
+    R('Люкс 206, 306', 'Две комнаты, два телевизора, шкаф-купе, ванна', ['two'], 't-lux-pano'),
+    R('Ультрасовременный люкс', 'Панорамные окна на озеро', ['lake'], 't-lux-pano'),
+    R('Superlux 202, 302', 'Две комнаты, панорамные окна на озеро', ['two', 'lake'], 't-superlux'),
+    R('Делюкс однокомнатный', 'Минимализм, вид на лес, кондиционер, сейф', ['forest'], 't-delux1'),
+    R('Делюкс двухкомнатный', 'Две комнаты с видом на лес', ['two', 'forest'], 't-delux1'),
+    R('Делюкс трёхкомнатный', 'Вид на озеро, кухня, винный холодильник, две душевые', ['two', 'lake'], 't-delux3'),
+    R('Коттедж № 1', 'Отдельный дом, камин, летняя терраса', ['fire'], 't-cottage'),
+    R('Коттеджи № 2 и № 3', 'Половина дома, камин, летняя терраса', ['fire'], 't-cottage'),
+    R('Летний дом', 'Деревянный дом с двумя входами, на 2 и 3 гостя', [], 'room')
+  ];
+  const TAGN = { lake: 'вид на озеро', forest: 'вид на лес', two: '2+ комнаты', fire: 'камин' };
+  const seasons = {
+    winter: [
+      ['pool', 'Бассейн и сауна', 'В главном корпусе'],
+      ['sauna', 'Баня на берегу', 'С прорубью, от 3 500 ₽ в час'],
+      ['cinema', 'Кинотеатр', 'Зал на 90 мест'],
+      ['korchma', 'Ресторан «Корчма»', 'Домашняя кухня'],
+      ['kids', 'Детская комната', 'И творческая мастерская'],
+      ['gym', 'Спортзал', 'Бильярд и спортплощадка']
+    ],
+    summer: [
+      ['sup', 'Сап-борды', 'Прокат на пирсе'],
+      ['boat', 'Лодки', 'Рыбалка и прогулки'],
+      ['catamaran', 'Катамараны и яхта', 'Под парусом по озеру'],
+      ['pier', 'Пирс', 'Кресла над водой'],
+      ['bike', 'Велосипеды', 'По лесным дорожкам'],
+      ['dinner', 'Ужин на террасе', 'Ресторан «Корчма»']
+    ]
+  };
+
+  /* ---------- программы лечения ---------- */
+  const before = $('#before');
+  programs.forEach(([ic, t, d]) => {
+    const el = document.createElement('article');
+    el.className = 'tile prog';
+    el.innerHTML = `<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span><div><h3>${t}</h3><p>${d}</p></div>`;
+    before.before(el);
+  });
+
+  /* ---------- номера ---------- */
+  const list = $('#roomList'), card = $('#roomCard'), thumb = $('#roomThumb'), roomName = $('#roomName'), roomCap = $('#roomCap');
+  let cur = rooms[2], swapT;
+  const showRoom = (r, li) => {
+    list.querySelectorAll('.active').forEach(x => x.classList.remove('active'));
+    li.classList.add('active');
+    if (cur === r) return;
+    cur = r;
+    card.classList.add('swap');
+    clearTimeout(swapT);
+    swapT = setTimeout(() => {
+      roomName.textContent = r.n; roomCap.textContent = r.d;
+      // реальные фото номеров на сайте санатория есть только миниатюрами — показываем их в карточке, без растягивания
+      if (r.img.startsWith('t-')) { thumb.src = `img/${r.img}.jpg`; thumb.alt = r.n; thumb.hidden = false; }
+      else thumb.hidden = true;
+      card.classList.remove('swap');
+    }, RM ? 0 : 180);
+  };
+  rooms.forEach(r => {
+    const li = document.createElement('li');
+    li.className = 'room'; li.dataset.tags = r.tags.join(' '); li.tabIndex = 0;
+    li.innerHTML = `<h3>${r.n}</h3><p>${r.d}</p><div class="tags">${r.tags.map(t => `<span class="tag${t === 'lake' ? ' lake' : ''}">${TAGN[t]}</span>`).join('')}</div>`;
+    ['mouseenter', 'focus', 'click'].forEach(ev => li.addEventListener(ev, () => showRoom(r, li)));
+    list.appendChild(li);
+  });
+  list.children[2].classList.add('active');
+  document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.filter').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const f = b.dataset.f; let first = null;
+    [...list.children].forEach((li, i) => {
+      const show = f === 'all' || li.dataset.tags.split(' ').includes(f);
+      li.hidden = !show; if (show && !first) first = [rooms[i], li];
+    });
+    $('#roomsEmpty').hidden = !!first;
+    if (first) showRoom(...first);
+  }));
+
+  /* ---------- досуг ---------- */
+  const bento = $('#bento'), pill = $('#segPill');
+  const renderSeason = s => {
+    bento.innerHTML = seasons[s].map(([img, t, d]) => `<figure class="fig"><img src="img/${img}.jpg" alt="${t}" loading="lazy"><figcaption>${t}<small>${d}</small></figcaption></figure>`).join('');
+  };
+  const movePill = b => { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`; };
+  renderSeason('winter');
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    movePill(b);
+    bento.classList.add('fading');
+    setTimeout(() => { renderSeason(b.dataset.s); requestAnimationFrame(() => requestAnimationFrame(() => bento.classList.remove('fading'))); }, RM ? 0 : 380);
+  }));
+  const initPill = () => movePill(document.querySelector('.seg button[aria-pressed="true"]'));
+  document.fonts.ready.then(initPill); addEventListener('resize', initPill); initPill();
+
+  /* ---------- бронирование: даты и подарочные сутки ---------- */
+  const dIn = $('#dIn'), dOut = $('#dOut'), note = $('#bookNote');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); };
+  const todayIso = iso(new Date());
+  dIn.min = dOut.min = todayIso;
+  dIn.value = addDays(todayIso, 14); dOut.value = addDays(dIn.value, 7);
+  const fmt = s => new Date(s + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); };
+  const calc = () => {
+    const n = Math.round((new Date(dOut.value + 'T12:00') - new Date(dIn.value + 'T12:00')) / 864e5);
+    if (!(n > 0)) { note.textContent = 'Дата выезда должна быть позже даты заезда.'; return 0; }
+    const gift = n >= 10 ? 2 : n >= 5 ? 1 : 0;
+    note.innerHTML = gift
+      ? `${plural(n, 'сутки', 'суток', 'суток')} по «Все включено»: <b>+${plural(gift, 'сутки', 'суток', 'суток')} в подарок</b>`
+      : `${plural(n, 'сутки', 'суток', 'суток')}. С 5 суток по «Все включено» добавим ещё одни бесплатно`;
+    return n;
+  };
+  dIn.addEventListener('change', () => { if (dOut.value <= dIn.value) dOut.value = addDays(dIn.value, 7); calc(); });
+  dOut.addEventListener('change', calc);
+  calc();
+  $('#book').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!calc()) return;
+    $('#fIn').value = dIn.value; $('#fOut').value = dOut.value;
+    $('#leadHint').textContent = `${fmt(dIn.value)} — ${fmt(dOut.value)}, ${$('#guests').value}. Менеджер назовёт точную цену.`;
+    $('#contact').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+    setTimeout(() => $('#lead').elements.name.focus({ preventScroll: true }), RM ? 0 : 900);
+  });
+
+  /* ---------- заявка ---------- */
+  $('#lead').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.currentTarget, el = f.elements, msg = $('#leadMsg');
+    const err = (t, field) => { msg.className = 'form-msg err'; msg.textContent = t; field && field.focus(); };
+    if (!el.name.value.trim()) return err('Напишите, как к вам обращаться.', el.name);
+    if (el.phone.value.replace(/\D/g, '').length < 10) return err('Проверьте телефон: нужно 10 цифр после +7.', el.phone);
+    if (!el.consent.checked) return err('Отметьте согласие на обработку данных.', el.consent);
+    msg.className = 'form-msg ok'; msg.textContent = 'Заявка отправлена. Перезвоним в будни с 10:00 до 17:30.';
+    f.querySelector('button[type=submit]').disabled = true;
+  });
+
+  /* ---------- шапка, меню ---------- */
+  const hdr = $('#hdr');
+  const darkSecs = ['#day', '#leisure', '#contact'].map(s => $(s));
+  const burger = $('#burger');
+  const setMenu = o => { document.body.classList.toggle('menu-open', o); burger.setAttribute('aria-expanded', o); document.body.style.overflow = o ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  $('#mnav').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  /* ---------- интро: пролёт сквозь «О» ---------- */
+  const intro = $('#intro'), mask = $('#introMask'), word = $('#introWord'), photo = $('#introPhoto'),
+        shade = $('#introShade'), cap = $('#introCap'), hint = $('#scrollHint'), hero = $('#hero');
+  let maskGone = false;
+  const setOrigin = () => {
+    const prevD = mask.style.display; mask.style.display = '';
+    const prev = mask.style.transform; mask.style.transform = 'none';
+    const node = word.firstChild, idx = word.textContent.indexOf('о');
+    const r = document.createRange(); r.setStart(node, idx); r.setEnd(node, idx + 1);
+    const b = r.getBoundingClientRect(), m = mask.getBoundingClientRect();
+    // левый штрих буквы «О»: летим в его толщу, и кадр целиком заполняет озеро
+    mask.style.transformOrigin = `${b.left - m.left + b.width * .14}px ${b.top - m.top + b.height * .5}px`;
+    mask.style.transform = prev; mask.style.display = prevD;
+  };
+
+  /* ---------- сутки ---------- */
+  const day = $('#day'), dayImgs = [...day.querySelectorAll('.day-img')], dayItems = [...day.querySelectorAll('.day-list li')], dayTime = $('#dayTime');
+  const narrow = matchMedia('(max-width:720px)');
+  const times = [[8, 30], [13, 0], [20, 40], [23, 30]];
+  let dayIdx = 0;
+
+  const frame = () => {
+    const vh = innerHeight;
+    if (!RM) {
+      const ir = intro.getBoundingClientRect();
+      const p = clamp(-ir.top / (intro.offsetHeight - vh));
+      const z = Math.pow(seg(p, .02, .5), 1.2);
+      // масштаб ограничен 45×: этого хватает, чтобы штрих «О» закрыл экран, а слой не разрастается до сотен тысяч пикселей
+      // и не оставляет битых плиток при обратной прокрутке. Пролетевший слой убираем из отрисовки совсем.
+      const gone = p >= .5;
+      if (gone !== maskGone) { maskGone = gone; mask.style.display = gone ? 'none' : ''; }
+      if (!gone) {
+        mask.style.transform = `scale(${Math.pow(45, z)})`;
+        mask.style.opacity = 1 - seg(p, .4, .5);
+      }
+      photo.style.transform = `scale(${1.2 - .2 * ease(seg(p, 0, .7))})`;
+      cap.style.opacity = hint.style.opacity = 1 - seg(p, 0, .08);
+      shade.style.opacity = seg(p, .42, .65);
+      const h = ease(seg(p, .52, .76));
+      hero.style.opacity = h;
+      hero.style.transform = `translateY(${(1 - h) * 48}px)`;
+      hero.classList.toggle('live', h > .5);
+      hdr.classList.toggle('on-photo', p > .46 && ir.bottom > 90);
+      hdr.classList.toggle('solid', ir.bottom <= 90);
+    } else {
+      hdr.classList.toggle('on-photo', scrollY < vh - 90);
+      hdr.classList.toggle('solid', scrollY >= vh - 90);
+    }
+    hdr.classList.toggle('dark', darkSecs.some(el => { const r = el.getBoundingClientRect(); return r.top <= 46 && r.bottom > 46; }));
+    const dr = day.getBoundingClientRect();
+    if (dr.top < vh && dr.bottom > 0) {
+      const p = clamp(-dr.top / (day.offsetHeight - vh));
+      const f = Math.min(p * 4, 3.999), i = Math.floor(f);
+      if (i !== dayIdx) {
+        dayIdx = i;
+        dayImgs.forEach((im, k) => im.classList.toggle('on', k === i));
+        dayItems.forEach((t, k) => { t.classList.toggle('on', k === i); t.classList.toggle('done', k < i); });
+      }
+      dayItems.forEach((s, k) => { const v = clamp(f - k) * 100 + '%', bar = s.querySelector('.bar i'); if (narrow.matches) bar.style.setProperty('--h', v); else bar.style.width = v; });
+      const a = times[i], b = times[Math.min(3, i + 1)], t = i === 3 ? 0 : f - i;
+      const am = a[0] * 60 + a[1], bm = b[0] * 60 + b[1];
+      const mins = Math.round((am + (bm - am) * t) / 5) * 5;
+      dayTime.textContent = pad(Math.floor(mins / 60)) + ':' + pad(mins % 60);
+    }
+  };
+  let ticking = false;
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { frame(); ticking = false; }); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { setOrigin(); onScroll(); });
+  document.fonts.ready.then(() => { setOrigin(); frame(); });
+  setOrigin(); frame();
+
+  /* ---------- дорога ---------- */
+  const route = $('#route');
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { route.classList.add('in'); o.disconnect(); } }), { threshold: .4 }).observe(route);
+})();
+</script>
+</body>
+</html>
