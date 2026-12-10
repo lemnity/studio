@@ -110,6 +110,19 @@ section.block{padding:clamp(96px,11vw,168px) 0}
 .book label span{font-size:12.5px;color:var(--muted)}
 .book input,.book select{min-width:0;border:0;background:none;font-weight:550;font-size:16px;outline:none;width:100%;padding:2px 0;cursor:pointer;-webkit-appearance:none;appearance:none}
 .book label:focus-within{outline:2px solid var(--amber);outline-offset:-2px}
+.book .guests{display:flex;flex-direction:column;padding:clamp(4px,.9vh,8px) 24px;border-radius:999px;cursor:pointer;position:relative;transition:background .2s}
+.book .guests:hover{background:var(--bg)}
+.book label+.guests::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.book .guests>span{font-size:12.5px;color:var(--muted)}
+.gsel{border:0;background:none;padding:2px 22px 2px 0;font-weight:550;font-size:16px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;outline:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230A1B20' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 2px center}
+.gsel::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.book .guests:focus-within{outline:2px solid var(--amber);outline-offset:-2px}
+.gmenu{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:5;list-style:none;margin:0;padding:6px;background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 24px 50px -12px rgba(6,20,26,.45);min-width:220px}
+.gmenu li{padding:10px 14px 10px 34px;border-radius:14px;font-size:15px;cursor:pointer;position:relative;white-space:nowrap}
+.gmenu li:hover,.gmenu li:focus{background:var(--bg);outline:none}
+.gmenu li[aria-selected="true"]{font-weight:600}
+.gmenu li[aria-selected="true"]::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--amber)}
+.gnative{display:none}
 .book .btn{align-self:stretch;height:auto;min-height:48px;padding:0 34px;font-size:16px}
 .book-note{margin-top:clamp(8px,1.6vh,14px);font-size:15px;font-weight:350}
 .book-note b{color:#FFC690;font-weight:550}
@@ -316,7 +329,8 @@ footer .credit b{color:var(--ink)}
   .book{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:26px;margin-top:22px}
   .book label{padding:8px 16px;border-radius:18px}
   .book label+label::before{display:none}
-  .book label.guests{grid-column:1/-1}
+  .book .guests{grid-column:1/-1;padding:8px 16px;border-radius:18px}
+  .gnative{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2;cursor:pointer;font-size:16px}
   .book .btn{grid-column:1/-1;height:54px}
   .cure-grid{grid-template-columns:1fr;grid-auto-rows:auto}
   .ph.big{grid-column:auto;grid-row:auto;min-height:300px}
@@ -404,9 +418,14 @@ footer .credit b{color:var(--ink)}
           <form class="book" id="book" aria-label="Подбор дат">
             <label><span>Заезд</span><input type="date" id="dIn" required></label>
             <label><span>Выезд</span><input type="date" id="dOut" required></label>
-            <label class="guests"><span>Гостей</span>
-              <select id="guests"><option>1 взрослый</option><option selected>2 взрослых</option><option>2 взрослых и ребёнок</option><option>3 взрослых</option><option>Мама и ребёнок</option></select>
-            </label>
+            <div class="guests" id="gWrap"><span id="gLbl">Гостей</span>
+              <button type="button" class="gsel" id="gBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="gLbl gBtn">2 взрослых</button>
+              <input type="hidden" id="guests" value="2 взрослых">
+              <select class="gnative" id="gNative" aria-label="Гостей" tabindex="-1"><option>1 взрослый</option><option selected>2 взрослых</option><option>2 взрослых и ребёнок</option><option>3 взрослых</option><option>Мама и ребёнок</option></select>
+              <ul class="gmenu" id="gMenu" role="listbox" aria-labelledby="gLbl" hidden>
+                <li role="option" tabindex="-1">1 взрослый</li><li role="option" tabindex="-1" aria-selected="true">2 взрослых</li><li role="option" tabindex="-1">2 взрослых и ребёнок</li><li role="option" tabindex="-1">3 взрослых</li><li role="option" tabindex="-1">Мама и ребёнок</li>
+              </ul>
+            </div>
             <button class="btn amber" type="submit">Узнать цену</button>
           </form>
           <p class="book-note" id="bookNote" aria-live="polite"></p>
@@ -864,6 +883,28 @@ footer .credit b{color:var(--ink)}
   /* ---------- дорога ---------- */
   const route = $('#route');
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { route.classList.add('in'); o.disconnect(); } }), { threshold: .4 }).observe(route);
+})();
+// guests dropdown
+(() => {
+  const wrap = document.getElementById('gWrap'), btn = document.getElementById('gBtn'), menu = document.getElementById('gMenu'), inp = document.getElementById('guests');
+  const items = [...menu.children];
+  const open = (o) => { menu.hidden = !o; btn.setAttribute('aria-expanded', o); if (o) (items.find(i => i.getAttribute('aria-selected') === 'true') || items[0]).focus(); };
+  const pick = (li) => { items.forEach(i => i.removeAttribute('aria-selected')); li.setAttribute('aria-selected', 'true'); btn.textContent = inp.value = li.textContent; open(false); btn.focus(); inp.dispatchEvent(new Event('change', { bubbles: true })); };
+  btn.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); });
+  wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target.id === 'gLbl') { e.stopPropagation(); open(menu.hidden); } });
+  menu.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) { e.stopPropagation(); pick(li); } });
+  menu.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(i + 1, items.length - 1)].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(i - 1, 0)].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i > -1) pick(items[i]); }
+    else if (e.key === 'Escape' || e.key === 'Tab') { open(false); btn.focus(); }
+  });
+  btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(true); } });
+  document.addEventListener('click', () => open(false));
+  const nat = document.getElementById('gNative');
+  nat.addEventListener('change', () => { pick(items[nat.selectedIndex]); });
+  inp.addEventListener('change', () => { nat.selectedIndex = items.findIndex(i => i.textContent === inp.value); });
 })();
 </script>
 </body>
