@@ -29,6 +29,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font:400 17px/1.55 var(--f);color:var(--ink);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{scrollbar-width:thin;scrollbar-color:rgba(10,27,32,.35) transparent}
 img{display:block;max-width:100%}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
@@ -144,8 +145,8 @@ section.block{padding:clamp(96px,11vw,168px) 0}
 
 /* ---------- сутки на озере ---------- */
 .day{position:relative;height:420vh;background:var(--ink);color:#fff}
-.day-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:14px}
-.day-frame{position:relative;width:100%;height:100%;border-radius:var(--r);overflow:hidden}
+.day-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.day-frame{position:relative;width:100%;height:100%;overflow:hidden}
 .day-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1s var(--ease),transform 6s linear}
 .day-img.on{opacity:1;transform:scale(1)}
 .day-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,20,26,.7) 0%,rgba(6,20,26,.25) 45%,rgba(6,20,26,0) 70%),linear-gradient(0deg,rgba(6,20,26,.9) 0%,rgba(6,20,26,.55) 30%,transparent 60%)}
@@ -338,7 +339,7 @@ footer .credit b{color:var(--ink)}
   .stop small{margin:0;order:2}
   .stop span{margin:0 0 0 auto;order:3}
   .stop.home small{display:none}
-  .day-stage{padding:8px}
+
   .day-time{font-size:min(24vw,15vh)}
   .day-list{grid-template-columns:1fr;gap:0}
   .day-list li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline;padding:10px 0 10px 16px}
