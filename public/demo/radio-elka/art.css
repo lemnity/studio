@@ -2470,3 +2470,33 @@ body.elka #form-modal .elka-pc .elka-count { color: rgba(31, 43, 110, .5) !impor
 @media (max-width: 640px) { .elka-pc__postmark { top: 26px; right: 52px; width: 140px; height: 84px; } }
 .elka-pc__stamp-row { height: 142px; }
 @media (max-width: 640px) { .elka-pc__stamp-row { height: 104px; } }
+/* интегратор: кнопка отправки всегда на виду, поле текста компактнее */
+body.elka #form-modal .elka-pc .elka-submit {
+  position: sticky;
+  bottom: 4px;
+  z-index: 6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    inset 0 -1px 0 rgba(180, 220, 255, .45),
+    0 12px 30px -10px rgba(110, 170, 255, .7),
+    0 -14px 28px 6px rgba(14, 22, 52, .85);
+}
+body.elka #form-modal .elka-pc .elka-pc__text textarea { min-height: 105px; }
+/* интегратор: липкая кнопка — непрозрачный лёд, текст под ней не просвечивает; поле текста — 3 строки */
+body.elka #form-modal .elka-pc .elka-submit {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .1) 48%, rgba(255, 255, 255, 0) 52%, rgba(170, 210, 255, .14) 100%),
+    linear-gradient(180deg, #6E9EDC, #3F6BB0);
+}
+body.elka #form-modal .elka-pc .elka-pc__text textarea { height: 105px; min-height: 105px; }
+/* интегратор: «авиапочта» — красно-сине-белая окантовка письма */
+.elka-pc__paper,
+.elka-card__paper {
+  border: 11px solid transparent;
+  border-image: repeating-linear-gradient(-45deg,
+      #C8414B 0 16px, #FBF8F1 16px 27px, #4A4F78 27px 43px, #FBF8F1 43px 54px) 11;
+}
+#form-modal .elka-modal__title { margin-bottom: 16px; }
+@media (max-width: 640px) {
+  .elka-pc__paper, .elka-card__paper { border-width: 8px; border-image-slice: 8; }
+}
