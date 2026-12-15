@@ -2231,3 +2231,23 @@ body.elka:not(.theme-snow) #form-modal .elka-submit {
 body.elka:not(.theme-snow) #form-modal .elka-submit:hover { filter: brightness(1.1); }
 body.elka:not(.theme-snow) #form-modal .elka-submit:disabled { filter: saturate(.4) brightness(.8); }
 body.elka:not(.theme-snow) #form-modal .elka-form__note { color: rgba(214, 230, 255, .55); }
+
+/* интегратор: окно формы не сдвигается вбок; выбор города */
+#form-modal .elka-modal__panel { overflow-x: hidden; }
+.elka-form .elka-select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 44px 12px 15px;
+  border-radius: var(--r-m);
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, .045) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CFE6FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat;
+  color: var(--ink);
+  font: 400 16px/1.45 var(--font-text);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.elka-form .elka-select option { color: #0F1C36; background: #fff; }
+.elka-form .elka-select:focus { outline: none; border-color: rgba(180, 220, 255, .85); box-shadow: 0 0 0 4px rgba(130, 190, 255, .18); }
+body.elka:not(.theme-snow) #form-modal .elka-select { border-color: var(--ice-line); background-color: rgba(190, 220, 255, .07); }
+body.elka.theme-snow .elka-form .elka-select { color: #0F1C36; border-color: rgba(27, 42, 74, .18); background-color: rgba(255, 255, 255, .7); }

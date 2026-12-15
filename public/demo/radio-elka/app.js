@@ -302,10 +302,13 @@ $('#cta').addEventListener('click', () => {
 
 $('#wish-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = $('#f-name').value.trim().replace(/\s+/g, ' ');
+  const rawName = $('#f-name').value.trim().replace(/\s+/g, ' ');
+  const city = $('#f-city').value;
+  // город вещания РЗС дописывается к подписи: «Анна, Тобольск» (если человек сам его не указал)
+  const name = city && rawName && !rawName.toLowerCase().includes(city.toLowerCase()) ? `${rawName}, ${city}`.slice(0, 60) : rawName;
   const text = $('#f-text').value.trim();
   if (!photo.img) return showError('Добавьте фото — оно будет внутри шарика');
-  if (name.length < 2) return showError('Напишите, как вас подписать');
+  if (rawName.length < 2) return showError('Напишите, как вас подписать');
   if (text.length < 3) return showError('Напишите пару слов поздравления');
   if (!$('#f-consent').checked) return showError('Нужно согласие на показ на ёлке и в эфире');
   showError('');
