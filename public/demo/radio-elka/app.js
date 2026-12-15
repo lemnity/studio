@@ -128,6 +128,16 @@ addEventListener('keydown', (e) => {
 });
 
 /* ---------- карточка шарика ---------- */
+// города вещания РЗС: на открытке «Кому: Тобольску, всем-всем» и штемпель с городом
+const CITY_DAT = {
+  'Тюмень': 'Тюмени', 'Тобольск': 'Тобольску', 'Ишим': 'Ишиму', 'Ялуторовск': 'Ялуторовску', 'Заводоуковск': 'Заводоуковску',
+  'Ханты-Мансийск': 'Ханты-Мансийску', 'Сургут': 'Сургуту', 'Нефтеюганск': 'Нефтеюганску', 'Новый Уренгой': 'Новому Уренгою', 'Ноябрьск': 'Ноябрьску',
+};
+function wishCity(w) {
+  const n = (w.name || '').toLowerCase();
+  // самый длинный совпавший город (чтобы «Новый Уренгой» не спутать ни с чем)
+  return Object.keys(CITY_DAT).filter((c) => n.includes(c.toLowerCase())).sort((a, b) => b.length - a.length)[0] || 'Тюмень';
+}
 let cardWish = null;
 function openCard(w) {
   cardWish = w;
@@ -149,6 +159,10 @@ function openCard(w) {
     stamp.textContent = new Date((w.created || NOW) * 1000)
       .toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
   }
+  const city = wishCity(w);
+  $('#card .elka-card__paper').dataset.to = CITY_DAT[city];
+  const pmCity = $('#card .elka-card__postmark-city');
+  if (pmCity) { pmCity.textContent = city; pmCity.classList.toggle('is-long', city.length > 8); }
   // подпись на открытке — от руки, с тире
   $('#card-name').textContent = `— ${w.name}`;
   if (!w.id.startsWith('seed') && w.status !== 'pending') history.replaceState(null, '', `#w=${w.id}`);

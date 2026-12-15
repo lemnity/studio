@@ -2251,3 +2251,8 @@ body.elka:not(.theme-snow) #form-modal .elka-form__note { color: rgba(214, 230, 
 .elka-form .elka-select:focus { outline: none; border-color: rgba(180, 220, 255, .85); box-shadow: 0 0 0 4px rgba(130, 190, 255, .18); }
 body.elka:not(.theme-snow) #form-modal .elka-select { border-color: var(--ice-line); background-color: rgba(190, 220, 255, .07); }
 body.elka.theme-snow .elka-form .elka-select { color: #0F1C36; border-color: rgba(27, 42, 74, .18); background-color: rgba(255, 255, 255, .7); }
+/* интегратор: адрес на открытке — город отправителя */
+.elka-card__paper::before { content: "Кому: " attr(data-to) ",\A всем-всем"; }
+.elka-card__paper:not([data-to])::before { content: "Кому: Тюмени,\A всем-всем"; }
+.elka-card__postmark-city.is-long { font-size: 6.5px; letter-spacing: .06em; }
+@media (max-width: 640px) { .elka-card__paper::before, .elka-card__paper:not([data-to])::before { content: none; } .elka-card__postmark-city.is-long { font-size: 5.5px; } }
