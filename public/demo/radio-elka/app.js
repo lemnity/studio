@@ -127,6 +127,41 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $$('.elka-modal.is-open, .elka-card.is-open').forEach(closeLayer);
 });
 
+/* ---------- почтовый штемпель: двойное кольцо, город по дуге, дата, волны гашения ---------- */
+let pmSeq = 0;
+function postmarkSVG(city, date) {
+  const u = `pm${++pmSeq}`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fs = city.length > 11 ? 8.6 : city.length > 8 ? 10 : 11.5;
+  const wave = (y) => `M-78 ${y}q6-5 12 0t12 0 12 0 12 0 12 0 12 0 12 0`;
+  return `<svg viewBox="-80 0 200 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="${u}t" d="M24 60a36 36 0 0 1 72 0"/>
+    <path id="${u}b" d="M15 60a45 45 0 0 0 90 0"/>
+    <filter id="${u}f" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${(pmSeq * 37) % 97}" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="m"/>
+      <feComposite in="SourceGraphic" in2="m" operator="in"/>
+    </filter>
+  </defs>
+  <g filter="url(#${u}f)">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <circle cx="60" cy="60" r="56" stroke-width="2.6"/>
+      <circle cx="60" cy="60" r="51.5" stroke-width="1"/>
+      <circle cx="60" cy="60" r="27" stroke-width="1.3"/>
+      <path d="${wave(40)}M-78 52q6-5 12 0t12 0 12 0 12 0 12 0 12 0 12 0M-78 64q6-5 12 0t12 0 12 0 12 0 12 0 12 0 12 0M-78 76q6-5 12 0t12 0 12 0 12 0 12 0 12 0 12 0" stroke-width="2"/>
+    </g>
+    <g fill="currentColor" font-family="Onest, system-ui, sans-serif" font-weight="800" text-anchor="middle">
+      <text font-size="${fs}" letter-spacing="1.6"><textPath href="#${u}t" startOffset="50%">${esc(city.toUpperCase())}</textPath></text>
+      <text font-size="8.4" letter-spacing="2.2"><textPath href="#${u}b" startOffset="50%">РАДИО ЁЛКА · 2027</textPath></text>
+      <text x="60" y="64.5" font-size="12.5" letter-spacing=".4">${esc(date)}</text>
+      <text x="22.5" y="63.5" font-size="9">✦</text><text x="97.5" y="63.5" font-size="9">✦</text>
+    </g>
+  </g>
+</svg>`;
+}
+const fmtStampDate = (t) => new Date(t * 1000).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
+
 /* ---------- карточка шарика ---------- */
 // города вещания РЗС: на открытке «Кому: Тобольску, всем-всем» и штемпель с городом
 const CITY_DAT = {
@@ -153,16 +188,10 @@ function openCard(w) {
   $('#card-date').textContent = w.mine && w.status === 'pending'
     ? 'Ваш шарик — на проверке у модератора, скоро его увидят все'
     : fmtDate(w.created || NOW);
-  // почтовый штемпель открытки: «31.12.26»
-  const stamp = $('#card-stamp-date');
-  if (stamp) {
-    stamp.textContent = new Date((w.created || NOW) * 1000)
-      .toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' });
-  }
   const city = wishCity(w);
-  $('#card .elka-card__paper').dataset.to = CITY_DAT[city];
-  const pmCity = $('#card .elka-card__postmark-city');
-  if (pmCity) { pmCity.textContent = city; pmCity.classList.toggle('is-long', city.length > 8); }
+  // «Кому» — из открытки; у старых поздравлений — город отправителя
+  $('#card .elka-card__paper').dataset.to = (w.to && w.to.trim()) || CITY_DAT[city];
+  $('#card-postmark').innerHTML = postmarkSVG(city, fmtStampDate(w.created || NOW));
   // подпись на открытке — от руки, с тире
   $('#card-name').textContent = `— ${w.name}`;
   if (!w.id.startsWith('seed') && w.status !== 'pending') history.replaceState(null, '', `#w=${w.id}`);
@@ -293,6 +322,7 @@ for (const b of $$('.elka-color')) {
       x.setAttribute('aria-pressed', String(x === b));
     });
     preview.dataset.color = color;
+    $('#pc-stamp').dataset.color = color;
     $('#color-name').textContent = COLOR_NAMES[color];
   });
 }
@@ -307,9 +337,12 @@ function showError(msg) {
   el.textContent = msg;
 }
 
+function updateFormPostmark() { $('#pc-postmark').innerHTML = postmarkSVG($('#f-city').value, fmtStampDate(Math.floor(Date.now() / 1000))); }
+$('#f-city').addEventListener('change', updateFormPostmark);
 let formOpenedAt = 0;
 $('#cta').addEventListener('click', () => {
   formOpenedAt = Date.now();
+  updateFormPostmark();
   showError('');
   openLayer($('#form-modal'));
 });
@@ -321,6 +354,7 @@ $('#wish-form').addEventListener('submit', async (e) => {
   // город вещания РЗС дописывается к подписи: «Анна, Тобольск» (если человек сам его не указал)
   const name = city && rawName && !rawName.toLowerCase().includes(city.toLowerCase()) ? `${rawName}, ${city}`.slice(0, 60) : rawName;
   const text = $('#f-text').value.trim();
+  const to = $('#f-to').value.trim().replace(/\s+/g, ' ');
   if (!photo.img) return showError('Добавьте фото — оно будет внутри шарика');
   if (rawName.length < 2) return showError('Напишите, как вас подписать');
   if (text.length < 3) return showError('Напишите пару слов поздравления');
@@ -333,7 +367,7 @@ $('#wish-form').addEventListener('submit', async (e) => {
   btn.textContent = 'Вешаем шарик…';
   const dataUrl = exportPhoto();
   const payload = {
-    name, text, color, photo: dataUrl,
+    name, to, text, color, photo: dataUrl,
     elapsed: Date.now() - formOpenedAt,
     website: $('#f-website').value,
   };
@@ -353,13 +387,13 @@ $('#wish-form').addEventListener('submit', async (e) => {
       return;
     }
     status = data.status;
-    wish = { ...(data.wish || {}), id: data.id, name, text, color, photo: dataUrl, created: Math.floor(Date.now() / 1000), status, mine: true };
+    wish = { ...(data.wish || {}), id: data.id, name, to, text, color, photo: dataUrl, created: Math.floor(Date.now() / 1000), status, mine: true };
   } catch (err) {
     if (!err.demo && !(err instanceof TypeError)) { showError('Не получилось отправить. Проверьте интернет и попробуйте ещё раз'); return; }
     // сервера нет — демо-режим: шарик виден только на этом устройстве
     demo = true;
     status = 'pending';
-    wish = { id: `local${Date.now().toString(36)}`, name, text, color, photo: dataUrl, created: Math.floor(Date.now() / 1000), status, mine: true };
+    wish = { id: `local${Date.now().toString(36)}`, name, to, text, color, photo: dataUrl, created: Math.floor(Date.now() / 1000), status, mine: true };
   } finally {
     btn.disabled = false;
     btn.classList.remove('is-loading');

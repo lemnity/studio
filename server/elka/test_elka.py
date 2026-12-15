@@ -92,6 +92,16 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(wish["color"], "ruby")
         self.assertEqual(photo[:3], b"\xff\xd8\xff")
 
+    def test_to_optional(self):
+        wish, _, _ = check.validate_wish(wish_body())
+        self.assertEqual(wish["to"], "")
+        wish, _, _ = check.validate_wish(wish_body(to="  Маме и   папе "))
+        self.assertEqual(wish["to"], "Маме и папе")
+        with self.assertRaises(check.CheckError):
+            check.validate_wish(wish_body(to="а" * 61))
+        with self.assertRaises(check.CheckError):
+            check.validate_wish(wish_body(to="пишите t.me/spam"))
+
     def test_png_ok(self):
         _, _, ext = check.validate_wish(wish_body(photo=data_url(make_png(), "image/png")))
         self.assertEqual(ext, "png")
@@ -354,6 +364,7 @@ class ServiceTest(unittest.TestCase):
             {
                 "id": wid,
                 "name": "Анна, Заречный",
+                "to": "",
                 "text": "С Новым годом!\nСчастья, тепла и добра всем слушателям 🎄",
                 "color": "ruby",
                 "photo": f"/elka-photos/{wid}.jpg",

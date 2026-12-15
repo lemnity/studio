@@ -450,8 +450,13 @@ void main() {
   vec2 g = pw - vec2(-0.3, 0.36);
   float ga = 0.62;
   vec2 gr = vec2(cos(ga) * g.x - sin(ga) * g.y, sin(ga) * g.x + cos(ga) * g.y) / vec2(0.42, 0.25);
-  float glare = exp(-dot(gr, gr) * 1.6) * 0.15;
-  col = col + (vec3(1.0) - col) * glare;
+  float glare = exp(-dot(gr, gr) * 1.6) * 0.1;
+  // маленький мягкий овальный блик на фото «как в окне»: ~13% диаметра, (33%, 27%) от угла фото, наклон −20°
+  vec2 hq = pw / RI - vec2(-0.34, 0.46);
+  const float HA = 0.349;                          // длинная ось поднимается вправо (CSS rotate(−20deg))
+  hq = vec2(cos(HA) * hq.x + sin(HA) * hq.y, -sin(HA) * hq.x + cos(HA) * hq.y) / vec2(0.2, 0.12);
+  float hl = exp(-dot(hq, hq) * 1.4) * 0.6 * inner;
+  col = col + (vec3(1.0) - col) * clamp(glare + hl, 0.0, 1.0);
   acc = over(vec4(col * body, body), acc);
   // глубина на конусе: у края силуэта — темнее и чуть менее насыщенно
   acc.rgb *= uShade;

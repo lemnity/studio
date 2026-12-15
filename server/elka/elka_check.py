@@ -17,6 +17,7 @@ COLORS = {
 }
 
 NAME_MIN, NAME_MAX = 2, 60
+TO_MAX = 60   # «Кому» — необязательное поле
 TEXT_MIN, TEXT_MAX = 3, 280
 MIN_FILL_MS = 4000
 PHOTO_MAX = 500 * 1024
@@ -306,7 +307,7 @@ def parse_photo(value) -> tuple:
 
 def validate_wish(data: dict) -> tuple:
     """
-    Проверяет тело POST /api/elka/wish. Возвращает ({name, text, color}, байты фото, расширение)
+    Проверяет тело POST /api/elka/wish. Возвращает ({name, to, text, color}, байты фото, расширение)
     или бросает CheckError. Ловушку website проверяет сервис (боту отвечаем «ок» без сохранения).
     """
     elapsed = data.get("elapsed")
@@ -317,16 +318,19 @@ def validate_wish(data: dict) -> tuple:
     text = clean_text(data.get("text") if isinstance(data.get("text"), str) else "")
     color = data.get("color")
 
+    to = clean_name(data.get("to") if isinstance(data.get("to"), str) else "")
+    if len(to) > TO_MAX or (to and _letters(to) < 2):
+        raise CheckError(400, "to", "«Кому» — до 60 символов")
     if not (NAME_MIN <= len(name) <= NAME_MAX) or _letters(name) < 2:
         raise CheckError(400, "name", "Имя — от 2 до 60 символов")
     if not (TEXT_MIN <= len(text) <= TEXT_MAX) or _letters(text) < 2:
         raise CheckError(400, "text", "Поздравление — от 3 до 280 символов")
     if color not in COLORS:
         raise CheckError(400, "color", "Выберите цвет шарика")
-    if has_contacts(name) or has_contacts(text):
+    if has_contacts(name) or has_contacts(text) or has_contacts(to):
         raise CheckError(400, "links", "Без ссылок, телефонов и @-ников — это поздравление, а не объявление 🙂")
-    if has_bad_words(name) or has_bad_words(text):
+    if has_bad_words(name) or has_bad_words(text) or has_bad_words(to):
         raise CheckError(400, "bad_words", BAD_WORDS_MESSAGE)
 
     photo, ext = parse_photo(data.get("photo"))
-    return {"name": name, "text": text, "color": color}, photo, ext
+    return {"name": name, "to": to, "text": text, "color": color}, photo, ext

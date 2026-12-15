@@ -2256,3 +2256,217 @@ body.elka.theme-snow .elka-form .elka-select { color: #0F1C36; border-color: rgb
 .elka-card__paper:not([data-to])::before { content: "Кому: Тюмени,\A всем-всем"; }
 .elka-card__postmark-city.is-long { font-size: 6.5px; letter-spacing: .06em; }
 @media (max-width: 640px) { .elka-card__paper::before, .elka-card__paper:not([data-to])::before { content: none; } .elka-card__postmark-city.is-long { font-size: 5.5px; } }
+
+/* ===== интегратор: штемпель (SVG из app.js) ===== */
+.elka-postmark { color: rgba(31, 43, 110, .74); mix-blend-mode: multiply; pointer-events: none; }
+.elka-postmark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.elka-card__pm {
+  position: absolute;
+  z-index: 3;
+  top: 84px; right: 70px;
+  width: 175px; height: 105px;
+  transform: rotate(-12deg);
+  transform-origin: 70% 50%;
+}
+/* старые адрес «всем-всем» и кружок-штемпель — больше не нужны */
+.elka-card__paper::before { content: "Кому: " attr(data-to); white-space: normal; height: 60px; line-height: 30px; }
+.elka-card__paper:not([data-to])::before { content: "Кому: Тюмени"; }
+@media (max-width: 640px) {
+  .elka-card__pm { top: 60px; right: 48px; width: 132px; height: 79px; }
+  .elka-card__paper::before, .elka-card__paper:not([data-to])::before { content: none; }
+}
+
+/* ===== интегратор: окно добавления — сама открытка ===== */
+#form-modal .elka-modal__panel { max-width: 660px; }
+#form-modal .elka-modal__close { top: 18px; right: 18px; width: 38px; height: 38px; }
+#form-modal .elka-modal__close::before {
+  content: "";
+  width: 14px; height: 14px;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 2l10 10M12 2 2 12'/%3E%3C/svg%3E");
+}
+#form-modal .elka-modal__title { padding-right: 56px; }
+.elka-pc { gap: 16px; }
+.elka-pc__paper {
+  --ink-blue: #1F2B6E;
+  --font-hand: "Caveat", "Marck Script", "Segoe Print", cursive;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas: "left right" "text text" "sign sign";
+  gap: 6px 22px;
+  margin: 6px 0 4px;
+  padding: 22px 22px 16px;
+  color: var(--ink-blue);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .22 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 30% 20%, transparent 55%, rgba(150, 118, 70, .16) 100%),
+    linear-gradient(170deg, #F7F2E8 0%, #F4EEE3 55%, #EADFCB 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 2px 3px rgba(0, 0, 0, .25), 0 22px 44px -18px rgba(0, 0, 0, .75);
+  transform: rotate(-.6deg);
+}
+.elka-pc__left { grid-area: left; min-width: 0; }
+.elka-pc__right { grid-area: right; min-width: 0; display: grid; align-content: start; gap: 6px; }
+
+/* фото — полароид со скотчем */
+body.elka #form-modal .elka-pc .elka-pc__photo { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 0; background: none; border: 0; box-shadow: none; }
+body.elka #form-modal .elka-pc .elka-pc__photo .elka-photo__preview {
+  width: 100%; height: auto;
+  margin: 8px 0 0;
+  padding: 9px 9px 12px;
+  border: 0;
+  border-radius: 0;
+  background: #FDFBF6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 8px 16px -6px rgba(60, 40, 10, .35);
+  transform: rotate(-2deg);
+}
+body.elka #form-modal .elka-pc .elka-pc__photo .elka-photo__preview canvas {
+  position: static; display: block;
+  width: 100%; height: auto; aspect-ratio: 1;
+  border-radius: 0;
+  background:
+    no-repeat center / 34% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C8371' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #E4DDCE, #D3CAB6);
+}
+body.elka #form-modal .elka-pc .elka-photo.has-photo .elka-photo__preview canvas { background: #D9D2C4; }
+body.elka #form-modal .elka-pc .elka-pc__photo .elka-photo__preview::before {   /* скотч */
+  content: ""; position: absolute; z-index: 2;
+  left: 50%; top: -11px;
+  width: 84px; height: 24px;
+  transform: translateX(-50%) rotate(4deg);
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .2) 70%, rgba(255, 255, 255, .05)), rgba(236, 226, 200, .62);
+  clip-path: polygon(2% 8%, 6% 0, 12% 10%, 18% 2%, 82% 0, 88% 10%, 94% 1%, 99% 9%, 100% 92%, 94% 100%, 88% 90%, 82% 100%, 18% 98%, 12% 90%, 6% 100%, 0 92%);
+  filter: none;
+}
+body.elka #form-modal .elka-pc .elka-pc__photo .elka-photo__preview::after {
+  inset: 9px 9px 12px; border-radius: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, .2), transparent 38%);
+}
+body.elka #form-modal .elka-pc .elka-photo__drop {
+  min-height: 38px; padding: 7px 12px;
+  border: 1.5px dashed rgba(31, 43, 110, .45);
+  background: transparent;
+  color: var(--ink-blue);
+  font: 600 13.5px/1.2 var(--font-text);
+  box-shadow: none;
+}
+body.elka #form-modal .elka-pc .elka-photo__drop:hover { background: rgba(31, 43, 110, .06); }
+body.elka #form-modal .elka-pc .elka-photo__drop::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2B6E' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+}
+body.elka #form-modal .elka-pc .elka-photo__zoom::-webkit-slider-runnable-track { background: rgba(31, 43, 110, .25); }
+body.elka #form-modal .elka-pc .elka-photo__zoom::-webkit-slider-thumb { background: radial-gradient(circle at 40% 35%, #fff, #E7E2D6 60%, #B9B09C); box-shadow: 0 0 0 1px rgba(31, 43, 110, .3), 0 2px 5px rgba(0, 0, 0, .3); }
+
+/* марка + штемпель */
+.elka-pc__stamp-row { position: relative; height: 128px; }
+.elka-pc__stamp {
+  position: absolute; right: 0; top: 0;
+  width: 96px; height: 116px;
+  background: radial-gradient(circle, transparent 3.2px, #FBF8F1 3.7px) -6px -6px / 12px 12px;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .25));
+  transform: rotate(3deg);
+}
+.elka-pc__stamp::before {
+  content: ""; position: absolute; inset: 7px;
+  background:
+    radial-gradient(1px 1px at 20% 18%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 84% 40%, #fff, transparent), radial-gradient(1px 1px at 12% 46%, #fff, transparent),
+    radial-gradient(80% 60% at 50% 110%, rgba(255, 170, 90, .35), transparent 70%),
+    linear-gradient(#101A4A, #1B2766);
+}
+.elka-pc__stamp .elka-card__stamp-ball { transition: background .3s; }
+.elka-pc__postmark { position: absolute; z-index: 2; top: 50px; right: 48px; width: 165px; height: 99px; transform: rotate(-12deg); transform-origin: 70% 50%; }
+
+/* цвет марки */
+body.elka #form-modal .elka-pc__colors { display: flex; align-items: flex-end; gap: 4px; margin: 0; padding: 0; border: 0; }
+body.elka #form-modal .elka-pc__colors legend { float: left; width: 100%; margin-bottom: 2px; color: rgba(31, 43, 110, .62); font: 600 12px/1.3 var(--font-text); }
+body.elka #form-modal .elka-pc__colors .elka-colors__name { color: var(--ink-blue); }
+body.elka #form-modal .elka-pc__colors .elka-color { transform: scale(.72); transform-origin: 50% 100%; margin: 0 -6px; }
+
+/* строки адреса */
+.elka-pc__line {
+  display: flex; align-items: baseline; gap: 8px;
+  min-height: 36px;
+  border-bottom: 1px solid rgba(90, 80, 70, .3);
+  color: rgba(31, 43, 110, .62);
+  font: 600 22px/1.2 var(--font-hand);
+}
+.elka-pc__line > span { flex-shrink: 0; }
+body.elka #form-modal .elka-pc .elka-pc__line input,
+body.elka #form-modal .elka-pc .elka-pc__line select,
+body.elka #form-modal .elka-pc .elka-pc__text textarea,
+body.elka #form-modal .elka-pc .elka-pc__sign input {
+  min-height: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-blue);
+  font: 600 23px/1.2 var(--font-hand);
+}
+body.elka #form-modal .elka-pc .elka-pc__line select { padding-right: 24px; cursor: pointer; background: no-repeat right 2px center / 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2B6E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+body.elka #form-modal .elka-pc input::placeholder,
+body.elka #form-modal .elka-pc textarea::placeholder { color: rgba(31, 43, 110, .34); }
+body.elka #form-modal .elka-pc input:focus,
+body.elka #form-modal .elka-pc select:focus,
+body.elka #form-modal .elka-pc textarea:focus { outline: none; box-shadow: none; background-color: transparent; }
+.elka-pc__line:focus-within, .elka-pc__sign:focus-within { border-bottom-color: rgba(31, 43, 110, .75); }
+
+/* текст по линейкам */
+.elka-pc__text { grid-area: text; position: relative; display: block; margin-top: 10px; }
+body.elka #form-modal .elka-pc .elka-pc__text textarea {
+  display: block; width: 100%;
+  min-height: 140px;
+  padding: 0 0 26px;
+  resize: none;
+  line-height: 35px;
+  background: repeating-linear-gradient(180deg, transparent 0 34px, rgba(90, 80, 70, .26) 34px 35px);
+}
+body.elka #form-modal .elka-pc .elka-count { right: 0; bottom: 4px; color: rgba(31, 43, 110, .45); }
+
+/* подпись */
+.elka-pc__sign {
+  grid-area: sign;
+  justify-self: end;
+  display: flex; align-items: baseline; gap: 6px;
+  width: min(260px, 100%);
+  border-bottom: 1px solid rgba(90, 80, 70, .3);
+  color: var(--ink-blue);
+  font: 700 26px/1.2 var(--font-hand);
+  transform: rotate(-2deg);
+}
+body.elka #form-modal .elka-pc .elka-pc__sign input { flex: 1; min-width: 0; font-weight: 700; font-size: 26px; }
+
+/* ошибки в полях — подчёркнуто красным */
+body.elka #form-modal .elka-pc [aria-invalid="true"] { box-shadow: none; }
+
+@media (max-width: 640px) {
+  .elka-pc__paper { grid-template-columns: 1fr; grid-template-areas: "right" "left" "text" "sign"; padding: 16px 14px 12px; transform: none; }
+  .elka-pc__stamp-row { height: 96px; }
+  .elka-pc__stamp { width: 72px; height: 88px; background-size: 9px 9px; background-position: -4.5px -4.5px; }
+  .elka-pc__stamp::before { inset: 5px; }
+  .elka-pc__stamp .elka-card__stamp-ball { top: 24px; width: 30px; height: 30px; }
+  .elka-pc__stamp .elka-card__stamp-label { font-size: 7px; bottom: 7px; }
+  .elka-pc__postmark { top: 34px; right: 36px; width: 125px; height: 75px; }
+  body.elka #form-modal .elka-pc .elka-pc__photo { grid-template-columns: 46% 1fr; align-items: center; }
+}
+/* интегратор: поля открытки — чернила по бумаге, без «ледяных» подложек */
+body.elka #form-modal .elka-pc .elka-pc__line input,
+body.elka #form-modal .elka-pc .elka-pc__line select,
+body.elka #form-modal .elka-pc .elka-pc__text textarea,
+body.elka #form-modal .elka-pc .elka-pc__sign input {
+  border: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  color: #1F2B6E !important;
+}
+body.elka #form-modal .elka-pc input::placeholder,
+body.elka #form-modal .elka-pc textarea::placeholder { color: rgba(31, 43, 110, .42) !important; }
+body.elka #form-modal .elka-pc__colors legend { color: rgba(31, 43, 110, .7) !important; }
+body.elka #form-modal .elka-pc .elka-count { color: rgba(31, 43, 110, .5) !important; }
+.elka-postmark { color: rgba(28, 38, 104, .84); }
+.elka-pc__postmark { top: 38px; right: 70px; width: 185px; height: 111px; }
+@media (max-width: 640px) { .elka-pc__postmark { top: 26px; right: 52px; width: 140px; height: 84px; } }
+.elka-pc__stamp-row { height: 142px; }
+@media (max-width: 640px) { .elka-pc__stamp-row { height: 104px; } }

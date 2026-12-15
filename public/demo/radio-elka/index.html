@@ -49,60 +49,78 @@
 <div class="elka-modal" id="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title" hidden>
   <div class="elka-modal__panel">
     <button class="elka-modal__close" type="button" data-close aria-label="Закрыть">Закрыть</button>
-    <h2 class="elka-modal__title" id="form-title">Ваш шарик на ёлке</h2>
-    <p class="elka-modal__lead">Поздравьте город с Новым годом — фото появится внутри шарика, а поздравление прочитают все слушатели.</p>
-    <form class="elka-form" id="wish-form" novalidate>
-      <div class="elka-photo" id="photo-preview" data-color="ruby">
-        <div class="elka-photo__preview"><canvas id="photo-canvas" width="512" height="512" aria-label="Превью фото в шарике"></canvas></div>
-        <div class="elka-photo__side">
-          <label class="elka-photo__drop"><input type="file" id="photo-input" accept="image/*"><span id="photo-drop-text">Загрузить фото</span></label>
-          <input class="elka-photo__zoom" id="photo-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="Масштаб фото" disabled>
-          <p class="elka-photo__hint">Фото окажется внутри шарика. Перетащите его, чтобы поправить кадр</p>
+    <h2 class="elka-modal__title" id="form-title">Новогодняя открытка</h2>
+    <p class="elka-modal__lead">Подпишите открытку — фото повиснет шариком на ёлке, а поздравление прочитают все слушатели.</p>
+    <form class="elka-form elka-pc" id="wish-form" novalidate>
+      <article class="elka-pc__paper">
+        <div class="elka-pc__left">
+          <div class="elka-photo elka-pc__photo" id="photo-preview" data-color="ruby">
+            <div class="elka-photo__preview"><canvas id="photo-canvas" width="512" height="512" aria-label="Фото на открытке"></canvas></div>
+            <div class="elka-photo__side">
+              <label class="elka-photo__drop"><input type="file" id="photo-input" accept="image/*"><span id="photo-drop-text">Загрузить фото</span></label>
+              <input class="elka-photo__zoom" id="photo-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="Масштаб фото" disabled>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <fieldset class="elka-colors">
-        <legend>Цвет шарика</legend>
-          <button type="button" class="elka-color is-active" aria-pressed="true" data-color="ruby" title="Рубиновый" aria-label="Рубиновый"></button>
-          <button type="button" class="elka-color" aria-pressed="false" data-color="gold" title="Золотой" aria-label="Золотой"></button>
-          <button type="button" class="elka-color" aria-pressed="false" data-color="sapphire" title="Сапфировый" aria-label="Сапфировый"></button>
-          <button type="button" class="elka-color" aria-pressed="false" data-color="emerald" title="Изумрудный" aria-label="Изумрудный"></button>
-          <button type="button" class="elka-color" aria-pressed="false" data-color="silver" title="Серебряный" aria-label="Серебряный"></button>
-        <span class="elka-colors__name" id="color-name" aria-hidden="true">Рубиновый</span>
-      </fieldset>
+        <div class="elka-pc__right">
+          <div class="elka-pc__stamp-row">
+            <div class="elka-pc__stamp" id="pc-stamp" data-color="ruby" aria-hidden="true">
+              <span class="elka-card__stamp-ball"></span>
+              <span class="elka-card__stamp-label">Радио ёлка<br>2027</span>
+            </div>
+            <div class="elka-postmark elka-pc__postmark" id="pc-postmark" aria-hidden="true"></div>
+          </div>
+          <fieldset class="elka-colors elka-pc__colors">
+            <legend>Марка — цвет шарика: <span class="elka-colors__name" id="color-name">Рубиновый</span></legend>
+            <button type="button" class="elka-color is-active" aria-pressed="true" data-color="ruby" title="Рубиновый" aria-label="Рубиновый"></button>
+            <button type="button" class="elka-color" aria-pressed="false" data-color="gold" title="Золотой" aria-label="Золотой"></button>
+            <button type="button" class="elka-color" aria-pressed="false" data-color="sapphire" title="Сапфировый" aria-label="Сапфировый"></button>
+            <button type="button" class="elka-color" aria-pressed="false" data-color="emerald" title="Изумрудный" aria-label="Изумрудный"></button>
+            <button type="button" class="elka-color" aria-pressed="false" data-color="silver" title="Серебряный" aria-label="Серебряный"></button>
+          </fieldset>
+          <label class="elka-pc__line">
+            <span>Кому:</span>
+            <input id="f-to" name="to" maxlength="60" autocomplete="off" placeholder="маме, коллегам, всей Тюмени">
+          </label>
+          <label class="elka-pc__line">
+            <span>Откуда:</span>
+            <select id="f-city" name="city" class="elka-select">
+              <option>Тюмень</option>
+              <option>Тобольск</option>
+              <option>Ишим</option>
+              <option>Ялуторовск</option>
+              <option>Заводоуковск</option>
+              <option>Ханты-Мансийск</option>
+              <option>Сургут</option>
+              <option>Нефтеюганск</option>
+              <option>Новый Уренгой</option>
+              <option>Ноябрьск</option>
+            </select>
+          </label>
+        </div>
 
-      <label class="elka-field">
-        <span>Как вас подписать</span>
-        <input id="f-name" name="name" maxlength="44" autocomplete="given-name" placeholder="Анна" required>
-      </label>
-      <label class="elka-field">
-        <span>Ваш город</span>
-        <select id="f-city" name="city" class="elka-select">
-          <option>Тюмень</option>
-          <option>Тобольск</option>
-          <option>Ишим</option>
-          <option>Ялуторовск</option>
-          <option>Заводоуковск</option>
-          <option>Ханты-Мансийск</option>
-          <option>Сургут</option>
-          <option>Нефтеюганск</option>
-          <option>Новый Уренгой</option>
-          <option>Ноябрьск</option>
-        </select>
-      </label>
-      <label class="elka-field">
-        <span>Поздравление</span>
-        <textarea id="f-text" name="text" maxlength="280" rows="4" placeholder="С Новым годом, Тюмень! Пусть…" required></textarea>
-        <span class="elka-count"><b id="f-count">0</b> / 280</span>
-      </label>
+        <label class="elka-pc__text">
+          <span class="elka-sr">Поздравление</span>
+          <textarea id="f-text" name="text" maxlength="280" rows="4" placeholder="С Новым годом! Пусть…" required></textarea>
+          <span class="elka-count"><b id="f-count">0</b> / 280</span>
+        </label>
+
+        <label class="elka-pc__sign">
+          <span aria-hidden="true">—</span>
+          <span class="elka-sr">Ваша подпись</span>
+          <input id="f-name" name="name" maxlength="44" autocomplete="given-name" placeholder="ваше имя" required>
+        </label>
+      </article>
+
       <input type="text" name="website" id="f-website" tabindex="-1" autocomplete="off" hidden>
       <label class="elka-consent">
         <input type="checkbox" id="f-consent" required>
         <span>Согласен(на) показать фото, имя и поздравление на общей ёлке и в эфире радио</span>
       </label>
       <p class="elka-error" id="f-error" role="alert"></p>
-      <button class="elka-submit" type="submit" id="f-submit">Повесить на ёлку</button>
-      <p class="elka-form__note">Чтобы на ёлке было по-доброму, шарики проверяет модератор</p>
+      <button class="elka-submit" type="submit" id="f-submit">Отправить открытку на ёлку</button>
+      <p class="elka-form__note">Открытку проверит модератор — и она повиснет шариком на ёлке</p>
     </form>
   </div>
 </div>
@@ -115,10 +133,7 @@
         <span class="elka-card__stamp-ball"></span>
         <span class="elka-card__stamp-label">Радио ёлка<br>2027</span>
       </div>
-      <div class="elka-card__postmark" aria-hidden="true">
-        <span class="elka-card__postmark-city">Тюмень</span>
-        <span class="elka-card__postmark-date" id="card-stamp-date"></span>
-      </div>
+      <div class="elka-postmark elka-card__pm" id="card-postmark" aria-hidden="true"></div>
       <figure class="elka-card__photo"><img id="card-img" alt=""></figure>
       <p class="elka-card__text" id="card-text"></p>
       <h2 class="elka-card__name" id="card-name"></h2>

@@ -121,6 +121,10 @@ class Store:
             )"""
         )
         self.db.execute("CREATE INDEX IF NOT EXISTS wishes_status ON wishes(status, created)")
+        # «Кому» добавлено позже: старые базы дополняем колонкой
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(wishes)")}
+        if "recipient" not in cols:
+            self.db.execute("ALTER TABLE wishes ADD COLUMN recipient TEXT NOT NULL DEFAULT ''")
         self.sync_public()
 
     # Файлы
@@ -176,8 +180,8 @@ class Store:
             created = int(time.time())
             try:
                 self.db.execute(
-                    "INSERT INTO wishes (id, name, text, color, ext, status, created, decided) VALUES (?,?,?,?,?,?,?,?)",
-                    (wid, wish["name"], wish["text"], wish["color"], ext, status, created,
+                    "INSERT INTO wishes (id, name, recipient, text, color, ext, status, created, decided) VALUES (?,?,?,?,?,?,?,?,?)",
+                    (wid, wish["name"], wish.get("to", ""), wish["text"], wish["color"], ext, status, created,
                      created if status == "approved" else None),
                 )
             except sqlite3.Error:
@@ -246,6 +250,7 @@ def public_wish(row: dict) -> dict:
     return {
         "id": row["id"],
         "name": row["name"],
+        "to": row.get("to") or row.get("recipient") or "",
         "text": row["text"],
         "color": row["color"],
         "photo": f"/elka-photos/{row['id']}.{row['ext']}",
@@ -297,6 +302,7 @@ def tg_caption(wish: dict, admin_url: str, status: str) -> str:
         head,
         "",
         f"<b>Имя:</b> {e(wish['name'])}",
+        *([f"<b>Кому:</b> {e(wish['to'])}"] if wish.get("to") else []),
         f"<b>Цвет:</b> {e(COLORS.get(wish['color'], wish['color']))}",
         "",
         e(wish["text"]),
@@ -415,7 +421,7 @@ def admin_page(store: Store, key: str, tab: str, done: str) -> str:
         cards.append(
             f'<article class="card" data-color="{e(r["color"])}">'
             f'<img src="/api/elka/admin/photo/{e(r["id"])}?{q()}" alt="" loading="lazy">'
-            f'<div class="n">{e(r["name"])}</div><div class="t">{e(r["text"])}</div>'
+            f'<div class="n">{e(r["name"])}{(" → " + e(r["recipient"])) if r.get("recipient") else ""}</div><div class="t">{e(r["text"])}</div>'
             f'<div class="m">{e(COLORS.get(r["color"], r["color"]))} · {when} · {e(r["id"])}</div>'
             f'<div class="a">{"".join(actions)}</div></article>'
         )
