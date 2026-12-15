@@ -2500,3 +2500,21 @@ body.elka #form-modal .elka-pc .elka-pc__text textarea { height: 105px; min-heig
 @media (max-width: 640px) {
   .elka-pc__paper, .elka-card__paper { border-width: 8px; border-image-slice: 8; }
 }
+
+/* интегратор: крестик окна открытки — по центру строки заголовка и по правому краю открытки */
+#form-modal .elka-modal__close {
+  top: 28px; right: 33px;
+  width: 38px; height: 38px;
+  transition: background .2s, border-color .2s, transform .35s var(--ease-out);
+}
+#form-modal .elka-modal__close:hover { transform: rotate(90deg); }
+#form-modal .elka-modal__close::before { width: 13px; height: 13px; }
+@media (max-width: 640px) {
+  #form-modal .elka-modal__close { top: 20px; right: 21px; }
+}
+/* крестик строго по центру круга (скрытый текст «Закрыть» больше не сдвигает его вверх) */
+.elka-modal__close { position: absolute; }
+.elka-modal__close::before {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+}

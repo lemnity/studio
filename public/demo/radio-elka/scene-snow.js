@@ -495,7 +495,8 @@ void main() {
   float t = d - uTip;
   if (t <= 0.0) discard;
   float d1 = uCap / uSlope, tier = uCap * 0.95;
-  float hw = t <= d1 ? sMin(uSlope * t, uCap, 60.0) : uCap * (0.62 + 0.38 * mod(t - d1, tier) / tier);
+  float u = mod(t - d1, tier) / tier;
+  float hw = t <= d1 ? sMin(uSlope * t, uCap, 60.0) : uCap * (0.72 + 0.28 * sin(u * 1.5708) * (1.0 - smoothstep(0.8, 1.0, u)));
   float u = abs(vW.x) / (hw * 1.1);
   float a = uA * pow(max(0.0, 1.0 - u * u), 1.8)
     * smoothstep(uTip, uTip + 320.0, d) * (1.0 - smoothstep(uBottom - 420.0, uBottom + 20.0, d));
@@ -550,7 +551,9 @@ function createLayout(capHalf, seed = 20251231) {
     if (t <= 0) return 0;
     if (t <= D1T) return softMin(SLOPE * t, capHalf, 60);
     const u = ((t - D1T) % TIER) / TIER;
-    return capHalf * (0.62 + 0.38 * u);
+    // мягкий ярус: плавно расширяется, у нижнего края плавно «подворачивается» к следующему
+    const g = Math.sin(u * Math.PI / 2) * (1 - smooth(0.8, 1, u));
+    return capHalf * (0.72 + 0.28 * g);
   }
   const keyOf = (i, j) => j * 64 + (i + 32);
   // «след» элемента: у игрушки — круг, охватывающий шар, кольцо, колпачок и петельку
