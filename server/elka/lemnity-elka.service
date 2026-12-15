@@ -1,0 +1,41 @@
+# systemd: «Ёлка радио» — приём поздравлений с фото и модерация (server/elka/elka_service.py).
+# Установка: /etc/systemd/system/lemnity-elka.service; код — /opt/lemnity-elka/{elka_service,elka_check}.py;
+# ключ админки и токен бота — /etc/lemnity-elka.env (права 600, владелец root).
+#
+# Почему не DynamicUser=yes, как у lead: с DynamicUser systemd кладёт StateDirectory в /var/lib/private/lemnity-elka
+# (а /var/lib/lemnity-elka — лишь симлинк туда), и /var/lib/private всегда 0700 root. StateDirectoryMode=0755 этого
+# не меняет: nginx (www-data) не пройдёт через /var/lib/private и не сможет отдавать /elka-photos/.
+# Поэтому сервис работает от постоянного системного пользователя без входа (создаётся один раз, см. README.md):
+#   useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin lemnity-elka
+# Тогда /var/lib/lemnity-elka — настоящая папка 0755 (StateDirectoryMode), а UMask=0022 даёт файлам права 0644:
+# nginx читает public/, писать туда может только сервис. База и все фото (включая непроверенные) лежат там же,
+# но nginx публикует только public/ (alias), а имена файлов — случайные.
+[Unit]
+Description=Lemmus Studio radio Christmas tree wishes (elka)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=-/etc/lemnity-elka.env
+ExecStart=/usr/bin/python3 /opt/lemnity-elka/elka_service.py
+User=lemnity-elka
+Group=lemnity-elka
+Restart=on-failure
+RestartSec=3
+UMask=0022
+StateDirectory=lemnity-elka
+StateDirectoryMode=0755
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

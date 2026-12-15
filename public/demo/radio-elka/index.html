@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Радио ёлка — новогодние поздравления жителей Тюмени</title>
+<meta name="description" content="Общая новогодняя ёлка радиослушателей Тюмени: напишите поздравление, добавьте своё фото — и ваш шарик появится на ёлке.">
+<meta name="theme-color" content="#0b1230">
+<meta property="og:title" content="Радио ёлка — повесьте свой шарик с поздравлением">
+<meta property="og:description" content="Напишите поздравление городу, добавьте фото и выберите цвет шарика.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="./assets/logo.svg?v=3" type="image/svg+xml">
+<link rel="stylesheet" href="./art.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body class="elka">
+<div class="elka-bg" aria-hidden="true"></div>
+<div id="tree" aria-label="Новогодняя ёлка с шариками-поздравлениями" role="img"></div>
+
+<header class="elka-top">
+  <a class="elka-logo" href="./"><img src="./assets/logo.svg?v=3" alt="Радио ёлка" width="317" height="60"></a>
+  <div class="elka-top__meta">
+    <span class="elka-onair">В эфире</span>
+    <span class="elka-counter" aria-live="polite"><span class="elka-counter__word">Уже</span> <b id="count">0</b> <span class="elka-counter__word" id="count-word">поздравлений</span></span>
+  </div>
+</header>
+
+<nav class="elka-chips" aria-label="Фильтр по цвету шарика">
+  <button class="elka-chip is-active" type="button" data-color="all" aria-pressed="true">Все</button>
+  <button class="elka-chip" type="button" data-color="ruby" aria-pressed="false">Рубиновые</button>
+  <button class="elka-chip" type="button" data-color="gold" aria-pressed="false">Золотые</button>
+  <button class="elka-chip" type="button" data-color="sapphire" aria-pressed="false">Сапфировые</button>
+  <button class="elka-chip" type="button" data-color="emerald" aria-pressed="false">Изумрудные</button>
+  <button class="elka-chip" type="button" data-color="silver" aria-pressed="false">Серебряные</button>
+</nav>
+
+<p class="elka-hint">Листайте вниз, крутите ёлку, нажмите на шарик</p>
+
+<button class="elka-totop" type="button" id="to-top" aria-label="К верхушке ёлки">↑ Наверх</button>
+
+<button class="elka-cta" type="button" id="cta">Повесить свой шарик</button>
+
+<footer class="elka-footer">
+  <span><a href="https://rzs.ru/" target="_blank" rel="noopener" id="station">Радио Западной Сибири</a></span>
+  <span>Сделано в <a href="https://lemmus.studio/" target="_blank" rel="noopener">Студии Леммус</a></span>
+</footer>
+
+<!-- Форма поздравления -->
+<div class="elka-modal" id="form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title" hidden>
+  <div class="elka-modal__panel">
+    <button class="elka-modal__close" type="button" data-close aria-label="Закрыть">Закрыть</button>
+    <h2 class="elka-modal__title" id="form-title">Ваш шарик на ёлке</h2>
+    <p class="elka-modal__lead">Поздравьте город с Новым годом — фото появится внутри шарика, а поздравление прочитают все слушатели.</p>
+    <form class="elka-form" id="wish-form" novalidate>
+      <div class="elka-photo" id="photo-preview" data-color="ruby">
+        <div class="elka-photo__preview"><canvas id="photo-canvas" width="512" height="512" aria-label="Превью фото в шарике"></canvas></div>
+        <div class="elka-photo__side">
+          <label class="elka-photo__drop"><input type="file" id="photo-input" accept="image/*"><span id="photo-drop-text">Загрузить фото</span></label>
+          <input class="elka-photo__zoom" id="photo-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="Масштаб фото" disabled>
+          <p class="elka-photo__hint">Фото окажется внутри шарика. Перетащите его, чтобы поправить кадр</p>
+        </div>
+      </div>
+
+      <fieldset class="elka-colors">
+        <legend>Цвет шарика</legend>
+          <button type="button" class="elka-color is-active" aria-pressed="true" data-color="ruby" title="Рубиновый" aria-label="Рубиновый"></button>
+          <button type="button" class="elka-color" aria-pressed="false" data-color="gold" title="Золотой" aria-label="Золотой"></button>
+          <button type="button" class="elka-color" aria-pressed="false" data-color="sapphire" title="Сапфировый" aria-label="Сапфировый"></button>
+          <button type="button" class="elka-color" aria-pressed="false" data-color="emerald" title="Изумрудный" aria-label="Изумрудный"></button>
+          <button type="button" class="elka-color" aria-pressed="false" data-color="silver" title="Серебряный" aria-label="Серебряный"></button>
+        <span class="elka-colors__name" id="color-name" aria-hidden="true">Рубиновый</span>
+      </fieldset>
+
+      <label class="elka-field">
+        <span>Как вас подписать</span>
+        <input id="f-name" name="name" maxlength="60" autocomplete="given-name" placeholder="Анна, Заречный" required>
+      </label>
+      <label class="elka-field">
+        <span>Поздравление</span>
+        <textarea id="f-text" name="text" maxlength="280" rows="4" placeholder="С Новым годом, Тюмень! Пусть…" required></textarea>
+        <span class="elka-count"><b id="f-count">0</b> / 280</span>
+      </label>
+      <input type="text" name="website" id="f-website" tabindex="-1" autocomplete="off" hidden>
+      <label class="elka-consent">
+        <input type="checkbox" id="f-consent" required>
+        <span>Согласен(на) показать фото, имя и поздравление на общей ёлке и в эфире радио</span>
+      </label>
+      <p class="elka-error" id="f-error" role="alert"></p>
+      <button class="elka-submit" type="submit" id="f-submit">Повесить на ёлку</button>
+      <p class="elka-form__note">Чтобы на ёлке было по-доброму, шарики проверяет модератор</p>
+    </form>
+  </div>
+</div>
+
+<!-- Карточка шарика -->
+<div class="elka-card" id="card" data-color="ruby" role="dialog" aria-modal="true" aria-labelledby="card-name" hidden>
+  <div class="elka-modal__panel elka-card__wrap">
+    <article class="elka-card__paper">
+      <div class="elka-card__stamp" aria-hidden="true">
+        <span class="elka-card__stamp-ball"></span>
+        <span class="elka-card__stamp-label">Радио ёлка<br>2027</span>
+      </div>
+      <div class="elka-card__postmark" aria-hidden="true">
+        <span class="elka-card__postmark-city">Тюмень</span>
+        <span class="elka-card__postmark-date" id="card-stamp-date"></span>
+      </div>
+      <figure class="elka-card__photo"><img id="card-img" alt=""></figure>
+      <p class="elka-card__text" id="card-text"></p>
+      <h2 class="elka-card__name" id="card-name"></h2>
+      <div class="elka-card__foot">
+        <span class="elka-card__seal" aria-hidden="true"></span>
+        <time class="elka-card__date" id="card-date"></time>
+      </div>
+    </article>
+    <div class="elka-card__actions">
+      <button class="elka-card__share" type="button" id="card-share">Поделиться открыткой</button>
+      <button class="elka-card__close" type="button" data-close>Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="elka-toast" id="toast" role="status" aria-live="polite"></div>
+<div class="elka-loader" id="loader" role="status"><svg class="elka-loader__mark" viewBox="0 0 60 50" aria-hidden="true"><defs><linearGradient id="ld-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ld-hi)"/><stop offset=".55" stop-color="var(--ld-line)"/><stop offset="1" stop-color="var(--ld-lo)"/></linearGradient><radialGradient id="ld-dot" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#FFD3D8"/><stop offset=".35" stop-color="var(--ld-dot)"/><stop offset="1" stop-color="var(--ld-dot-lo)"/></radialGradient></defs><circle class="elka-loader__halo" cx="30" cy="9" r="5"/><circle class="elka-loader__dot" cx="30" cy="9" r="3"/><path class="elka-loader__wave elka-loader__wave--1" pathLength="1" d="M30 24A15 15 0 0 1 21.61 21.44"/><path class="elka-loader__wave elka-loader__wave--1" pathLength="1" d="M30 24A15 15 0 0 0 38.39 21.44"/><path class="elka-loader__wave elka-loader__wave--2" pathLength="1" d="M30 36A27 27 0 0 1 14.90 31.38"/><path class="elka-loader__wave elka-loader__wave--2" pathLength="1" d="M30 36A27 27 0 0 0 45.10 31.38"/><path class="elka-loader__wave elka-loader__wave--3" pathLength="1" d="M30 48A39 39 0 0 1 8.19 41.33"/><path class="elka-loader__wave elka-loader__wave--3" pathLength="1" d="M30 48A39 39 0 0 0 51.81 41.33"/></svg><span class="elka-loader__word" aria-hidden="true">Радио <b>ёлка</b></span><span class="elka-loader__bar" aria-hidden="true"></span><p class="elka-loader__text">Наряжаем ёлку</p></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
