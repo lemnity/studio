@@ -494,8 +494,8 @@ void main() {
   float d = -vW.y;
   float t = d - uTip;
   if (t <= 0.0) discard;
-  float c0 = uCap / 1.15;
-  float hw = sMin(uSlope * t, sMin(c0 * 1.06 + 0.035 * t, uCap, 70.0), 60.0);
+  float d1 = uCap / uSlope, tier = uCap * 0.95;
+  float hw = t <= d1 ? sMin(uSlope * t, uCap, 60.0) : uCap * (0.62 + 0.38 * mod(t - d1, tier) / tier);
   float u = abs(vW.x) / (hw * 1.1);
   float a = uA * pow(max(0.0, 1.0 - u * u), 1.8)
     * smoothstep(uTip, uTip + 320.0, d) * (1.0 - smoothstep(uBottom - 420.0, uBottom + 20.0, d));
@@ -542,12 +542,15 @@ function createLayout(capHalf, seed = 20251231) {
   let maxR = 0;
   let depth = 60;
   const c0 = capHalf / 1.15;
+  // Силуэт: верхушка — конус до полной ширины, ниже — ярусы, как у ели: каждый
+  // начинается уже (62%) и расширяется к низу. Длинная ёлка не превращается в «бутылку».
+  const D1T = capHalf / SLOPE, TIER = capHalf * 0.95;
   function halfW(d) {
     const t = d - TIP;
     if (t <= 0) return 0;
-    const lin = SLOPE * t;
-    const trap = c0 * 1.06 + 0.035 * t;
-    return softMin(lin, softMin(trap, capHalf, 70), 60);
+    if (t <= D1T) return softMin(SLOPE * t, capHalf, 60);
+    const u = ((t - D1T) % TIER) / TIER;
+    return capHalf * (0.62 + 0.38 * u);
   }
   const keyOf = (i, j) => j * 64 + (i + 32);
   // «след» элемента: у игрушки — круг, охватывающий шар, кольцо, колпачок и петельку
@@ -685,6 +688,9 @@ function createLayout(capHalf, seed = 20251231) {
       while (photos.length < nPhotos + 2 || depth < MIN_DEPTH + BAND) { band(depth, depth + BAND); depth += BAND; }
       want = MIN_DEPTH;
       for (let i = 0; i < nPhotos; i++) want = Math.max(want, photos[i].d + photos[i].r * 0.5 + 10);
+      // низ ёлки — по широкому краю яруса, а не посреди него
+      const tw = want - TIP - D1T;
+      if (tw > 0) want = TIP + D1T + Math.ceil(tw / TIER - 0.02) * TIER - 30;
       if (want + BAND <= depth) break;
       band(depth, depth + BAND); depth += BAND;
     }
