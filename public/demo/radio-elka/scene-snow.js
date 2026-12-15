@@ -665,13 +665,16 @@ function createLayout(capHalf, seed = 20251231) {
   }
   function band(d0, d1) {
     const ph = pass(d0, d1, 2, 0.46, rPhoto, 8, 0.5, PHOTO_START);
-    const fill = lerp(1, 0.55, smooth(700, 3500, d0));   // наполнителя меньше по мере роста
+    const fill = lerp(1, 0.75, smooth(700, 3500, d0));   // наполнителя чуть меньше по мере роста
     ph.sort((a, b) => b.y - a.y || a.x - b.x);
     photos.push(...ph);
     contour(d0, d1);
-    pass(d0, d1, 1, 0.13 * fill, rFlake, 5, 0.3);
-    pass(d0, d1, 0, 0.12 * fill, rDisc, 6, 0.3);
-    pass(d0, d1, 0, 0.012, rDust, 6, 0.1);
+    pass(d0, d1, 1, 0.26 * fill, rFlake, 4, 0.3);
+    pass(d0, d1, 0, 0.2 * fill, rDisc, 5, 0.3);
+    // мелкие снежинки и кружки добивают просветы между игрушками
+    pass(d0, d1, 1, 0.09 * fill, (d) => rFlake(d) * 0.55, 2, 0.2);
+    pass(d0, d1, 0, 0.07 * fill, (d) => rDisc(d) * 0.55 + 3, 2, 0.2);
+    pass(d0, d1, 0, 0.025, rDust, 4, 0.1);
   }
   // genDepth — сгенерировано заранее; bottom — видимый низ ёлки (растёт с числом игрушек)
   let bottom = 0;
@@ -1000,6 +1003,145 @@ export async function createTreeScene(container, opts = {}) {
     [discMesh, discShadow] = mk(discs, discGeo, discMat, discShadowGeo, discShadowMat, 3);
     [flakeMesh, flakeShadow] = mk(flakes, flakeGeo, flakeMat, flakeGeo, flakeShadowMat, 4);
     instDirty = false;
+    buildGarland();
+  }
+
+  /* ---------- гирлянда: нить огоньков спиралью по конусу ёлки ---------- */
+  // Видна передняя половина витка: от левого края вниз-вправо к правому, дальше нить уходит
+  // за ёлку и снова появляется слева ниже. Лежит под игрушками и снежинками (renderOrder 2.5).
+  const GU = { uTime: U.uTime, uIntro: U.uIntro, uScale: { value: 1 }, uSize: { value: 64 } };
+  const bulbMat = track(new THREE.ShaderMaterial({
+    uniforms: GU,
+    vertexShader: `
+      attribute vec3 aCol; attribute vec2 aPh;
+      uniform float uScale, uSize, uTime, uIntro;
+      varying vec3 vC; varying float vA; varying float vIn;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = max(2.0, uSize * uScale / -mv.z);
+        vC = aCol;
+        float tw = 0.5 + 0.5 * sin(uTime * 1.6 + aPh.x * 6.2832);              // своё мерцание
+        float run = 0.5 + 0.5 * sin(uTime * 2.4 - aPh.y * 0.55);               // бегущая волна
+        vA = 0.45 + 0.35 * tw + 0.3 * run;
+        // загорается после игрушек своего яруса (их задержка ≈ 0.15 + d·0.00075 + 0.3, рост 0.7 с), сверху вниз
+        vIn = smoothstep(0.0, 0.45, uIntro - (1.05 + -position.y * 0.00075 + aPh.y * 0.003));
+      }`,
+    fragmentShader: `
+      varying vec3 vC; varying float vA; varying float vIn;
+      void main(){
+        vec2 p = gl_PointCoord * 2.0 - 1.0;          // y вниз: лампочка висит под шнуром
+        vec2 b = p - vec2(0.0, 0.5);
+        float ry = 0.36, rx = 0.21 * (1.0 - 0.3 * clamp(b.y / ry, 0.0, 1.0));   // капля, сужается книзу
+        float e = length(vec2(b.x / rx, b.y / ry));
+        float body = smoothstep(1.0, 0.82, e);
+        float capM = smoothstep(0.115, 0.085, abs(p.x)) * smoothstep(0.02, 0.05, p.y) * smoothstep(0.22, 0.19, p.y);
+        float hl = exp(-(pow(b.x + 0.07, 2.0) + pow(b.y + 0.13, 2.0)) * 160.0);
+        float halo = exp(-dot(b, b) * 7.0);
+        vec3 glass = mix(vC * (0.55 + 0.6 * vA), vec3(1.0), hl * 0.9 + smoothstep(0.7, 0.0, e) * 0.35 * vA);
+        float aBody = body * (0.55 + 0.45 * vA);
+        float aHalo = halo * 0.75 * vA * (1.0 - body);
+        vec3 cap = vec3(0.86, 0.72, 0.42);
+        float aCap = capM * 0.85 * (1.0 - body);
+        float a = clamp(aBody + aHalo + aCap, 0.0, 1.0);
+        vec3 c = (glass * aBody + vC * aHalo + cap * aCap) / max(a, 1e-4);
+        a *= vIn;
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(c * a, a);
+      }`,
+    transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true,
+    blending: DARK ? THREE.AdditiveBlending : THREE.NormalBlending,
+  }));
+  // шнур «прорисовывается» сверху вниз чуть раньше лампочек
+  const wireMat = track(new THREE.ShaderMaterial({
+    uniforms: { uIntro: U.uIntro, uCol: { value: new THREE.Color(DARK ? 0xc9ae74 : 0x6b5a2e) }, uA: { value: DARK ? 0.55 : 0.6 } },
+    vertexShader: `uniform float uIntro; varying float vIn;
+      void main(){ vIn = smoothstep(0.0, 0.35, uIntro - (0.95 + -position.y * 0.00075)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 uCol; uniform float uA; varying float vIn;
+      void main(){ float a = uA * vIn; if (a < 0.003) discard; gl_FragColor = vec4(uCol * a, a); }`,
+    transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true,
+  }));
+  const BULB_COLS = ['#ffd27a', '#ff5d5d', '#7dffb0', '#ffd27a', '#78bcff', '#ffb04a'].map((h) => new THREE.Color(h));
+  let garland = null, garlandDepth = -1;
+  function buildGarland() {
+    const bot = layout.depth;
+    if (garland && Math.abs(bot - garlandDepth) < 1) return;
+    if (garland) { for (const o of garland) { world.remove(o); o.geometry.dispose(); } }
+    garland = []; garlandDepth = bot;
+    const RCg = 0.3, STEP = isMobile ? 230 : 270, DROP = isMobile ? 80 : 100, GAP = 36;
+    const bp = [], bc = [], bph = [];
+    const rr = mulberry32(777);
+    let k = 0;
+    // змейка: базовый виток + волна, затем нить «обтекает» игрушки (отталкивание + сглаживание)
+    const slots = layout.photos.filter((sl) => sl.d <= bot + 80);
+    let tier = 0;
+    for (let d0 = 175; d0 + DROP + 40 < bot; d0 += STEP, tier++) {
+      const N = 170;
+      const near = slots.filter((sl) => sl.d > d0 - 160 && sl.d < d0 + DROP * 2.2 + 160);
+      const P = [];
+      const phase = rr() * 6.2832, waves = 2.5 + rr();
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, th = Math.PI * t;
+        const d = d0 + DROP * t + 0.4 * DROP * Math.sin(th) + 34 * Math.sin(waves * 2 * Math.PI * t + phase) * Math.sin(th);
+        const hw = layout.halfW(d) * 0.96;
+        P.push([-hw * Math.cos(th), -d]);
+      }
+      const push = () => {
+        for (let i = 0; i <= N; i++) {
+          const q = P[i];
+          for (const sl of near) {
+            const R = sl.fr + 36;   // отступ нити от игрушки
+            const dx = q[0] - sl.fx, dy = q[1] - sl.fy, dd = Math.hypot(dx, dy);
+            if (dd < R) {
+              // выходим из круга вверх или вниз — туда, где ближе к исходной линии
+              const ux = dd > 1e-3 ? dx / dd : 0, uy = dd > 1e-3 ? dy / dd : -1;
+              q[0] = sl.fx + ux * R; q[1] = sl.fy + uy * R;
+            }
+          }
+        }
+      };
+      for (let it = 0; it < 40; it++) {
+        push();
+        for (let i = 1; i < N; i++) {
+          P[i][0] = P[i][0] * 0.5 + (P[i - 1][0] + P[i + 1][0]) * 0.25;
+          P[i][1] = P[i][1] * 0.5 + (P[i - 1][1] + P[i + 1][1]) * 0.25;
+        }
+      }
+      push();
+      const pts = P.map(([x, y]) => {
+        const hw = Math.max(1, layout.halfW(-y));
+        const cx = clamp(x, -hw * 0.98, hw * 0.98);
+        return new THREE.Vector3(cx, y, RCg * hw * Math.sqrt(Math.max(0, 1 - (cx / hw) ** 2)) + 3);
+      });
+      // шнур — тонкая золотистая трубка (видна толщина, а не волосяная линия)
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 1.5, 5, false);
+      const line = new THREE.Mesh(g, wireMat);
+      line.renderOrder = 2.5; line.frustumCulled = false;
+      world.add(line); garland.push(line);
+      // огоньки — через равный шаг по длине нити
+      let next = GAP * 0.5, run = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], seg = a.distanceTo(b);
+        while (next <= run + seg) {
+          const q = a.clone().lerp(b, (next - run) / seg);
+          bp.push(q.x, q.y, q.z);
+          const c = BULB_COLS[k % BULB_COLS.length];
+          bc.push(c.r, c.g, c.b);
+          bph.push(rr(), k);
+          k++;
+          next += GAP;
+        }
+        run += seg;
+      }
+    }
+    if (!bp.length) return;
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+    bg.setAttribute('aCol', new THREE.Float32BufferAttribute(bc, 3));
+    bg.setAttribute('aPh', new THREE.Float32BufferAttribute(bph, 2));
+    const bulbs = new THREE.Points(bg, bulbMat);
+    bulbs.renderOrder = 2.6; bulbs.frustumCulled = false;
+    world.add(bulbs); garland.push(bulbs);
   }
   // Параллакс наполнителя: ближние чуть опережают скролл, дальние отстают. Сдвиг каждого
   // ограничен его свободным зазором (с учётом наклона камеры, перспективы и качания игрушек),
@@ -1694,6 +1836,7 @@ export async function createTreeScene(container, opts = {}) {
     renderer.setPixelRatio(dprFor());
     renderer.setSize(view.w, view.h, false);
     const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
+    GU.uScale.value = sz.y / (2 * TAN);
     for (const L of snowLayers) {
       L.m.uniforms.uScale.value = sz.y / (2 * TAN);
       L.m.uniforms.uH.value = view.visH * 1.6 + 400;
