@@ -4,7 +4,7 @@
 // ?next=1 — черновик сцены (scene-next.js), без параметра — стабильная scene.js
 // ?style=snow — светлый «снежный» вариант ёлки (scene-snow.js + body.theme-snow)
 const QS = new URLSearchParams(location.search);
-const STYLE = QS.get('style') === 'snow' ? 'snow' : 'classic';
+const STYLE = QS.get('style') === 'classic' || QS.has('next') ? 'classic' : 'snow';   // основной вариант — ёлка из игрушек; старая — ?style=classic
 // ёлка из игрушек — на тёмном ночном фоне (CSS-слой .elka-bg; светлая тема — ?style=snow&theme=light)
 if (STYLE === 'snow') document.body.classList.add(QS.get('theme') === 'light' ? 'theme-snow' : 'has-css-bg');
 if (STYLE === 'snow') document.addEventListener('DOMContentLoaded', () => { const h = document.querySelector('.elka-hint'); if (h) h.textContent = 'Листайте вниз и нажмите на игрушку'; });
