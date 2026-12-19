@@ -260,8 +260,29 @@ const STYLES = `
 .st-spin { animation: st-spin 18s linear infinite; }
 .st-spin-slow { animation: st-spin 24s linear infinite; }
 @keyframes st-spin { to { transform: rotate(360deg); } }
+/* Матовая стеклянная шапка при прокрутке: плотная тонировка, сильное размытие подложки, лёгкое зерно
+   (::before, шум feTurbulence), блик по верхней кромке, светлая линия снизу и мягкая тень. Над светлыми блоками — плотнее. */
+.st-glass {
+  background-color: rgba(16, 16, 16, 0.5);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+}
+.st-glass::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.st-glass.st-glass-dense { background-color: rgba(6, 6, 6, 0.84); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .st-glass { background-color: rgba(3, 3, 3, 0.92); } }
 .st-preloader { display: none; }
 html[data-st-intro="play"] .st-preloader { display: flex; }
+.st-bp-guide { stroke-dasharray: 1; animation: st-bp-draw .8s cubic-bezier(.3,0,.2,1) both; }
+.st-bp-line { stroke-dasharray: 1; animation: st-bp-draw 1.6s cubic-bezier(.55,0,.25,1) .45s both; }
+.st-bp-halo { opacity: .35; animation: st-bp-pulse 1.2s ease-out 1.8s both; }
+@keyframes st-bp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes st-bp-pulse { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: .35; } }
 .st-lr-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
 .st-lr-word { display: inline-block; transform: translateY(105%) rotate(4deg); transform-origin: 0 100%; opacity: 0;
   transition: transform 1.1s cubic-bezier(0.22,1,0.36,1), opacity .6s ease; }
@@ -373,7 +394,7 @@ function StudioHeader({ onContact, home = "", page }: { onContact: () => void; h
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { scrollY } = useScroll();
-  // Над светлым блоком полупрозрачная тёмная шапка смешивается с бежевым в грязно-серый — там она сплошная.
+  // Над светлым блоком прозрачное тёмное стекло смешивается с бежевым в грязно-серый — там стекло плотнее.
   const [onLight, setOnLight] = useState(false);
   useMotionValueEvent(scrollY, "change", (v) => {
     setScrolled(v > 40);
@@ -401,16 +422,14 @@ function StudioHeader({ onContact, home = "", page }: { onContact: () => void; h
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-[400ms]",
-          scrolled
-            ? cn("border-[var(--st-line)] backdrop-blur-[14px]", onLight ? "bg-[var(--st-bg)]" : "bg-[rgba(3,3,3,0.72)]")
-            : "border-transparent bg-transparent",
+          "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter,box-shadow] duration-[400ms]",
+          scrolled ? cn("st-glass", onLight && "st-glass-dense") : "border-transparent bg-transparent",
         )}
       >
         <motion.div initial={{ opacity: 0, y: -24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
           <div className={cn(container, "grid h-[72px] grid-cols-[1fr_auto] items-center gap-x-4 md:h-[88px] xl:grid-cols-[1fr_auto_1fr]")}>
             <a href={`${home}#top`} aria-label={t.homeAria} className="flex items-center gap-3 justify-self-start">
-              <LemmusLogo sniff className="h-5 w-auto text-[var(--st-text)] min-[400px]:h-6 md:h-7" />
+              <LemmusLogo sniff neon className="h-5 w-auto text-[var(--st-text)] min-[400px]:h-6 md:h-7" />
             </a>
             {/* На 16px меню и фраза справа помещаются в строку только на широком экране; уже — кнопка меню. */}
             <nav aria-label={t.sectionsAria} className="hidden items-center gap-8 xl:flex 2xl:gap-12">
@@ -452,7 +471,7 @@ function StudioHeader({ onContact, home = "", page }: { onContact: () => void; h
               className="absolute right-0 top-0 flex h-full w-full flex-col border-l border-[var(--st-line)] bg-[var(--st-bg)] p-5 sm:w-[420px] sm:p-10"
             >
               <div className="flex items-center justify-between">
-                <LemmusLogo sniff className="h-7 w-auto text-[var(--st-text)]" />
+                <LemmusLogo sniff neon className="h-7 w-auto text-[var(--st-text)]" />
                 <button type="button" aria-label={t.closeMenu} onClick={() => setOpen(false)} className="st-round">
                   <X className="h-4 w-4" />
                 </button>

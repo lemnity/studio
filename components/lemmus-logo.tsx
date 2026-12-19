@@ -55,6 +55,17 @@ const SNIFF_STYLES = `
 `;
 
 /**
+ * Неоновый лемминг прорисовывается штрихом один раз. Пока идёт заставка (html[data-st-intro="play"]),
+ * прорисовка стоит на первом кадре и запускается, когда заставка ушла и атрибут стал "done".
+ */
+const NEON_STYLES = `
+.lmm-neon { stroke-dasharray: 1; stroke-dashoffset: 0; animation: lmm-neon-draw 1.4s cubic-bezier(.55,0,.25,1) .15s both; }
+html[data-st-intro="play"] .lmm-neon { animation-play-state: paused; }
+@keyframes lmm-neon-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .lmm-neon { animation: none; } }
+`;
+
+/**
  * Новогодняя шапка на лемминге. Сезонная: после праздников поставить false — логотип станет прежним.
  * Шапка сидит на голове поверх уха, кончик с помпоном свисает назад. Под отворотом в силуэте вырезан тонкий
  * зазор (маска), чтобы белый отворот не сливался со светлым леммингом. Шапка выходит за верх viewBox, поэтому
@@ -100,15 +111,31 @@ export function LemmusLogo({
   title = "Lemmus",
   mark = true,
   sniff = false,
+  neon = false,
 }: {
   className?: string;
   title?: string;
   mark?: boolean;
   sniff?: boolean;
+  /** Лемминг — салатовый неоновый контур, как на чертеже заставки; надпись остаётся залитой. */
+  neon?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
   const hat = mark && LEMMUS_HOLIDAY_HAT;
   const bodyMask = hat ? `url(#${id}-hat)` : undefined;
+  const isNeon = mark && neon;
+  // Контур: без заливки, обводка по средней линии силуэта; pathLength=1 — для прорисовки штрихом.
+  const markProps = isNeon
+    ? {
+        className: "lmm-neon",
+        pathLength: 1,
+        fill: "none",
+        stroke: "var(--st-accent, #c4ee18)",
+        strokeWidth: 1.7,
+        strokeLinejoin: "round" as const,
+        strokeLinecap: "round" as const,
+      }
+    : {};
   return (
     <svg
       viewBox={mark ? LEMMUS_VIEWBOX : LEMMUS_LETTERS_VIEWBOX}
@@ -116,12 +143,28 @@ export function LemmusLogo({
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={title}
-      className={cn("block shrink-0", hat && "overflow-visible", className)}
+      className={cn("block shrink-0", (hat || isNeon) && "overflow-visible", className)}
     >
       {hat ? (
         <defs>
           <HatGapMask id={`${id}-hat`} />
         </defs>
+      ) : null}
+      {isNeon ? (
+        <>
+          <style href="lemmus-neon" precedence="default">
+            {NEON_STYLES}
+          </style>
+          <defs>
+            <filter id={`${id}-glow`} x="-30%" y="-40%" width="160%" height="180%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="a" />
+              <feMerge>
+                <feMergeNode in="a" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+        </>
       ) : null}
       {mark && sniff ? (
         <>
@@ -136,16 +179,22 @@ export function LemmusLogo({
               <rect x="46.5" y="-4" width="16" height="40" />
             </clipPath>
           </defs>
-          <g mask={bodyMask}>
-            <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-body)`} />
+          <g mask={bodyMask} filter={isNeon ? `url(#${id}-glow)` : undefined}>
+            <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-body)`} {...markProps} />
             <g className="lmm-snout">
-              <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-snout)`} />
+              <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-snout)`} {...markProps} />
             </g>
           </g>
         </>
       ) : null}
       {(mark ? (sniff ? LEMMUS_PARTS.slice(1) : LEMMUS_PARTS) : LEMMUS_PARTS.slice(1)).map((part) => (
-        <path key={part.order} d={part.d} mask={part.order === 0 ? bodyMask : undefined} />
+        part.order === 0 ? (
+          <g key={part.order} mask={bodyMask} filter={isNeon ? `url(#${id}-glow)` : undefined}>
+            <path d={part.d} {...markProps} />
+          </g>
+        ) : (
+          <path key={part.order} d={part.d} />
+        )
       ))}
       {hat ? <HolidayHat /> : null}
     </svg>

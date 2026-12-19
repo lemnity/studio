@@ -28,9 +28,9 @@ import {
   useTransform,
   useVelocity,
 } from "framer-motion";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-import { LEMMUS_LETTERS_VIEWBOX, LEMMUS_PARTS, LEMMUS_PART_COLORS, LemmusRunner } from "@/components/lemmus-logo";
+import { LEMMUS_LETTERS_VIEWBOX, LEMMUS_PARTS, LEMMUS_PART_COLORS } from "@/components/lemmus-logo";
 import { cn } from "@/lib/utils";
 
 import { STUDIO_CLIENTS, clientLogoFilter } from "./studio-content";
@@ -97,7 +97,7 @@ export function StudioPreloader() {
     let finished = false;
     let outTimer = 0;
     const started = performance.now();
-    const MIN_SHOW = 900; // заставка не мигает на быстром интернете
+    const MIN_SHOW = 2700; // чертёж лемминга успевает прорисоваться целиком, даже на быстром интернете
     const MAX_WAIT = 2500; // и не держит дольше 2,5 с на очень медленном
 
     const finish = () => {
@@ -138,11 +138,8 @@ export function StudioPreloader() {
       if (!finished) shown = Math.min(shown, 0.99);
       else if (target - shown < 0.004) shown = 1;
       if (counterRef.current) counterRef.current.textContent = String(Math.round(shown * 100)).padStart(3, "0");
-      // Лемминг бежит по дорожке слева направо до цифр: left и обратный сдвиг на свою ширину держат его в дорожке.
-      if (runnerRef.current) {
-        runnerRef.current.style.left = `${shown * 100}%`;
-        runnerRef.current.style.transform = `translateX(-${shown * 100}%)`;
-      }
+      // Салатовая линия загрузки растёт по дорожке до цифр.
+      if (runnerRef.current) runnerRef.current.style.transform = `scaleX(${shown})`;
       if (shown >= 1) {
         outTimer = window.setTimeout(
           () => {
@@ -189,36 +186,106 @@ export function StudioPreloader() {
         <span className="st-micro hidden text-[16px] tracking-[0.12em] text-[var(--st-muted)] sm:inline">{t.preloaderTagline}</span>
       </div>
 
-      {/* Только надпись: лемминг на заставке бежит внизу вместо полоски загрузки. */}
-      <svg viewBox={LEMMUS_LETTERS_VIEWBOX} className="mx-auto block w-[min(70vw,760px)] overflow-hidden text-[var(--st-text)]" fill="currentColor">
-        {LEMMUS_PARTS.slice(1).map((l) => (
-          <motion.path
-            key={l.order}
-            d={l.d}
-            initial={{ y: 34 }}
-            animate={{ y: phase === "out" ? -34 : 0 }}
-            transition={{
-              duration: 0.9,
-              delay: phase === "out" ? l.order * 0.035 : 0.15 + l.order * 0.07,
-              ease: phase === "out" ? CURTAIN : EASE,
-            }}
-          />
-        ))}
-      </svg>
+      <div className="flex flex-col items-center gap-[clamp(28px,5vh,56px)]">
+        {/* Лемминг собирается по чертежу: сетка построения, затем неоновый контур. */}
+        <motion.div
+          className="w-[min(64vw,520px)]"
+          animate={phase === "out" ? { y: -34, opacity: 0 } : { y: 0, opacity: 1 }}
+          transition={{ duration: 0.7, ease: CURTAIN }}
+        >
+          <BlueprintLemming />
+        </motion.div>
+
+        {/* Надпись залитая, как в шапке: буквы поднимаются волной, когда контур почти дорисован. */}
+        <svg viewBox={LEMMUS_LETTERS_VIEWBOX} className="block w-[min(70vw,640px)] overflow-hidden text-[var(--st-text)]" fill="currentColor">
+          {LEMMUS_PARTS.slice(1).map((l) => (
+            <motion.path
+              key={l.order}
+              d={l.d}
+              initial={{ y: 34 }}
+              animate={{ y: phase === "out" ? -34 : 0 }}
+              transition={{
+                duration: 0.9,
+                delay: phase === "out" ? l.order * 0.035 : 1.45 + l.order * 0.07,
+                ease: phase === "out" ? CURTAIN : EASE,
+              }}
+            />
+          ))}
+        </svg>
+      </div>
 
       <div className="flex items-end justify-between gap-6">
-        {/* Дорожка: тонкая линия, по которой лемминг бежит к цифрам, пока грузится страница. */}
+        {/* Дорожка: тонкая линия, по которой салатовая полоска доходит до цифр, пока грузится страница. */}
         <div className="relative mb-1 h-10 flex-1 md:h-14">
           <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--st-line)]" />
-          <div ref={runnerRef} className="absolute bottom-0 left-0 h-full" style={{ transform: "translateX(0)" }}>
-            <LemmusRunner className="h-full w-auto text-[var(--st-accent)]" />
-          </div>
+          <div ref={runnerRef} className="absolute inset-x-0 bottom-0 h-px origin-left bg-[var(--st-accent)]" style={{ transform: "scaleX(0)" }} />
         </div>
         <span ref={counterRef} className="text-[42px] font-normal leading-none tracking-[-0.03em] tabular-nums md:text-[64px]">
           000
         </span>
       </div>
     </motion.div>
+  );
+}
+
+
+/* Чертёж лемминга для заставки: линии построения (горизонтали по спине, носу, глазу и арке между лапами,
+   вертикали по краям и лапам, диагонали через нос и ухо, окружности по дугам) прорисовываются первыми,
+   затем силуэт обводится неоновым контуром и вспыхивает. Координаты — в единицах знака (LEMMUS_PARTS[0]). */
+const BP_LINES: [number, number, number, number][] = [
+  [-10, 30.4, 68, 30.4], [-10, 0, 68, 0], [-10, 4.8, 68, 4.8], [-10, 13.4, 68, 13.4], [-10, 24.2, 68, 24.2],
+  [0, -7, 0, 37], [57.76, -7, 57.76, 37], [46.77, -7, 46.77, 37], [31.3, -7, 31.3, 37], [14.4, -7, 14.4, 37], [44, -7, 44, 37],
+  [-8, 33.64, 68, 10.23], [-6, -0.92, 68, 14.69], [33.8, -6, 45.6, 36], [-8, 11.18, 68, 11.18],
+];
+const BP_CIRCLES: [number, number, number][] = [
+  [24.6, 29.6, 24.8], [23.3, 33.9, 9.7], [35.6, 4.6, 4.6], [46.77, 11.18, 1.5], [46.77, 11.18, 4], [51.5, 12.6, 6.3],
+];
+
+function BlueprintLemming() {
+  const id = useId().replace(/:/g, "");
+  const d = LEMMUS_PARTS[0].d;
+  const delay = (i: number) => ({ animationDelay: `${i * 0.035}s` });
+  return (
+    <svg viewBox="-10 -7 80 44" className="block h-auto w-full overflow-visible" aria-hidden>
+      <defs>
+        <filter id={`${id}-g`} x="-20%" y="-30%" width="140%" height="160%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.55" result="a" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.16" result="b" />
+          <feMerge>
+            <feMergeNode in="a" />
+            <feMergeNode in="a" />
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id={`${id}-h`} x="-30%" y="-40%" width="160%" height="180%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" />
+        </filter>
+        <clipPath id={`${id}-c`}>
+          <rect x="-10" y="-7" width="80" height="44" />
+        </clipPath>
+      </defs>
+      <g fill="none" stroke="rgba(255,255,255,0.26)" strokeWidth="0.11" clipPath={`url(#${id}-c)`}>
+        {BP_LINES.map(([x1, y1, x2, y2], i) => (
+          <line key={`l${i}`} className="st-bp-guide" pathLength={1} style={delay(i)} x1={x1} y1={y1} x2={x2} y2={y2} />
+        ))}
+        {BP_CIRCLES.map(([cx, cy, r], i) => (
+          <circle key={`c${i}`} className="st-bp-guide" pathLength={1} style={delay(BP_LINES.length + i)} cx={cx} cy={cy} r={r} />
+        ))}
+      </g>
+      <path className="st-bp-halo" d={d} fill="none" stroke="var(--st-accent)" strokeWidth="0.8" filter={`url(#${id}-h)`} />
+      <path
+        className="st-bp-line"
+        d={d}
+        pathLength={1}
+        fill="none"
+        stroke="var(--st-accent)"
+        strokeWidth="0.26"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        filter={`url(#${id}-g)`}
+      />
+    </svg>
   );
 }
 
