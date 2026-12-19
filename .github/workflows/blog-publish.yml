@@ -1,0 +1,97 @@
+# Контент-завод блога: раз в сутки проверяет, не настал ли день выхода новой статьи (content/blog/*.md,
+# поле date), и если на lemmus.studio её ещё нет — собирает статический сайт и докладывает его на сервер.
+#
+# Выкладка без общего --delete: на сервере лежат демо (/demo/…), которых нет в репозитории. Старые файлы
+# чистятся только в _next/ и blog/. После выкладки — пинг IndexNow (Яндекс, Bing) и пересборка зеркала
+# на GitHub Pages.
+#
+# Секрет LEMMUS_DEPLOY_KEY — отдельный ключ, на сервере ограниченный rrsync в /var/www/lemmus.studio.
+name: Blog publish
+
+on:
+  schedule:
+    - cron: "15 3 * * *" # 06:15 по Москве
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Собрать и выложить, даже если новых статей нет
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: blog-publish
+  cancel-in-progress: false
+
+env:
+  SITE: https://lemmus.studio
+  HOST: 194.58.120.146
+  INDEXNOW_KEY: 72fb7a11a9d1747cb502a044800bc11f
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Какие статьи пора выложить
+        id: due
+        run: |
+          node scripts/blog-due.mjs --missing | tee missing.txt
+          if [ -s missing.txt ] || [ "${{ inputs.force }}" = "true" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
+
+      - if: steps.due.outputs.go == '1'
+        run: npm ci
+
+      - name: Сборка
+        if: steps.due.outputs.go == '1'
+        run: npm run build
+        env:
+          STATIC_EXPORT: "1"
+          NEXT_PUBLIC_SITE_URL: ${{ env.SITE }}
+          NEXT_PUBLIC_BASE_PATH: ""
+
+      - name: Выкладка на сервер
+        if: steps.due.outputs.go == '1'
+        env:
+          KEY: ${{ secrets.LEMMUS_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          echo "194.58.120.146 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILz4RuAP1u634/Z5oMnmsVpZsRSp224apy9gvv+0IuuE" > ~/.ssh/known_hosts
+          export RSYNC_RSH="ssh -i ~/.ssh/deploy -o ConnectTimeout=30 -o ServerAliveInterval=15"
+          # Сервер иногда не отвечает с первого раза — до пяти попыток.
+          sync() { for i in 1 2 3 4 5; do rsync "$@" && return 0; sleep 20; done; return 1; }
+          sync -rlptz --chown=www-data:www-data out/ "root@${HOST}:/"
+          sync -rlptz --delete --chown=www-data:www-data out/_next/ "root@${HOST}:/_next/"
+          sync -rlptz --delete --chown=www-data:www-data out/blog/ "root@${HOST}:/blog/"
+
+      - name: IndexNow
+        if: steps.due.outputs.go == '1'
+        run: |
+          urls=$( (cat missing.txt; echo "$SITE/blog/") | jq -R . | jq -s .)
+          body=$(jq -n --argjson u "$urls" --arg k "$INDEXNOW_KEY" --arg s "$SITE" \
+            '{host: ($s|sub("https://";"")), key: $k, keyLocation: ($s + "/" + $k + ".txt"), urlList: $u}')
+          for ep in https://yandex.com/indexnow https://api.indexnow.org/indexnow; do
+            curl -sS -o /dev/null -w "$ep %{http_code}\n" -X POST "$ep" -H 'Content-Type: application/json; charset=utf-8' -d "$body" || true
+          done
+
+      - name: Зеркало на GitHub Pages
+        if: steps.due.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main || true
+
+      # GitHub отключает расписание, если в репозитории 60 дней нет активности: продлеваем его сами.
+      - name: Не дать расписанию уснуть
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/blog-publish.yml/enable" || true

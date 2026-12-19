@@ -1,0 +1,802 @@
+[
+ {
+  "n": 1,
+  "slug": "skolko-stoit-sait",
+  "title": "Сколько стоит сайт в 2027 году: из чего складывается цена",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2026-12-20"
+ },
+ {
+  "n": 2,
+  "slug": "promo-igra-dlya-brenda",
+  "title": "Промо-игра для бренда: зачем она нужна и сколько стоит",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2026-12-23"
+ },
+ {
+  "n": 3,
+  "slug": "chto-takoe-mvp",
+  "title": "Что такое MVP и как не потратить бюджет впустую",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2026-12-26"
+ },
+ {
+  "n": 4,
+  "slug": "seo-pri-razrabotke-saita",
+  "title": "SEO при разработке сайта: что заложить до запуска",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2026-12-29"
+ },
+ {
+  "n": 5,
+  "slug": "ux-dizain-prostymi-slovami",
+  "title": "UX-дизайн простыми словами: за что платит бизнес",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-01-01"
+ },
+ {
+  "n": 6,
+  "slug": "svoi-magazin-vmesto-marketpleisa",
+  "title": "Свой интернет-магазин вместо маркетплейса: когда пора",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-01-04"
+ },
+ {
+  "n": 7,
+  "slug": "chto-vhodit-v-brending",
+  "title": "Что входит в брендинг и сколько он стоит",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-01-07"
+ },
+ {
+  "n": 8,
+  "slug": "ii-assistent-na-saite",
+  "title": "ИИ-ассистент на сайте: что умеет и где пригодится",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-01-10"
+ },
+ {
+  "n": 9,
+  "slug": "lending-ili-mnogostranichnyi-sait",
+  "title": "Лендинг или многостраничный сайт: что выбрать бизнесу",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-01-13"
+ },
+ {
+  "n": 10,
+  "slug": "sait-gostinicy-i-turbazy",
+  "title": "Сайт гостиницы или турбазы: прямые бронирования без комиссий",
+  "cluster": "industry",
+  "category": "Отрасли",
+  "date": "2027-01-16"
+ },
+ {
+  "n": 11,
+  "slug": "tz-na-sait",
+  "title": "Как написать техзадание на сайт, чтобы смета не выросла вдвое",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-01-19"
+ },
+ {
+  "n": 12,
+  "slug": "geimifikaciya-v-marketinge",
+  "title": "Геймификация в маркетинге: механики, которые работают",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-01-22"
+ },
+ {
+  "n": 13,
+  "slug": "mvp-plan-rabot",
+  "title": "MVP за 4–8 недель: как выглядит план работ",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-01-25"
+ },
+ {
+  "n": 14,
+  "slug": "kak-popast-v-otvety-ii",
+  "title": "Как попасть в ответы ChatGPT, Алисы и Perplexity",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-01-28"
+ },
+ {
+  "n": 15,
+  "slug": "prototip-pered-dizainom",
+  "title": "Зачем делать прототип до дизайна",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-01-31"
+ },
+ {
+  "n": 16,
+  "slug": "skolko-stoit-internet-magazin",
+  "title": "Сколько стоит интернет-магазин и от чего зависит цена",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-02-03"
+ },
+ {
+  "n": 17,
+  "slug": "logotip-ili-aidentika",
+  "title": "Логотип или айдентика: в чём разница",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-02-06"
+ },
+ {
+  "n": 18,
+  "slug": "chat-bot-ili-ii-assistent",
+  "title": "Чат-бот по сценарию или ИИ-ассистент: что выбрать",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-02-09"
+ },
+ {
+  "n": 19,
+  "slug": "etapy-razrabotki-saita",
+  "title": "Этапы разработки сайта: от брифа до запуска",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-02-12"
+ },
+ {
+  "n": 20,
+  "slug": "sait-kliniki",
+  "title": "Сайт клиники: доверие, запись и требования закона",
+  "cluster": "industry",
+  "category": "Отрасли",
+  "date": "2027-02-15"
+ },
+ {
+  "n": 21,
+  "slug": "sait-za-10-dnei",
+  "title": "Сайт за 10 дней: что реально успеть и где компромиссы",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-02-18"
+ },
+ {
+  "n": 22,
+  "slug": "razrabotka-kazualnoi-igry",
+  "title": "Разработка казуальной игры: от идеи до релиза",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-02-21"
+ },
+ {
+  "n": 23,
+  "slug": "lichnyi-kabinet-klienta",
+  "title": "Личный кабинет клиента: зачем он нужен и что в нём",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-02-24"
+ },
+ {
+  "n": 24,
+  "slug": "llms-txt",
+  "title": "llms.txt: справка о компании для ИИ-поисковиков",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-02-27"
+ },
+ {
+  "n": 25,
+  "slug": "dizain-sistema",
+  "title": "Дизайн-система: когда она окупается",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-03-02"
+ },
+ {
+  "n": 26,
+  "slug": "katalog-ili-internet-magazin",
+  "title": "Каталог или интернет-магазин: что нужно вашему бизнесу",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-03-05"
+ },
+ {
+  "n": 27,
+  "slug": "brendbuk-i-gaidlain",
+  "title": "Брендбук и гайдлайн: какой документ нужен вашей компании",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-03-08"
+ },
+ {
+  "n": 28,
+  "slug": "ii-v-razrabotke-saitov",
+  "title": "Как ИИ меняет разработку сайтов в 2027 году",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-03-11"
+ },
+ {
+  "n": 29,
+  "slug": "konstruktor-frilanser-ili-studiya",
+  "title": "Конструктор, фрилансер или студия: честное сравнение",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-03-14"
+ },
+ {
+  "n": 30,
+  "slug": "sait-proizvodstvennoi-kompanii",
+  "title": "Сайт производственной компании: как получать заявки от B2B",
+  "cluster": "industry",
+  "category": "Отрасли",
+  "date": "2027-03-17"
+ },
+ {
+  "n": 31,
+  "slug": "struktura-lendinga",
+  "title": "Структура лендинга, который приводит заявки",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-03-20"
+ },
+ {
+  "n": 32,
+  "slug": "brauzernaya-igra-ili-prilozhenie",
+  "title": "Браузерная игра или приложение: что выбрать",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-03-23"
+ },
+ {
+  "n": 33,
+  "slug": "veb-servis-pwa-ili-prilozhenie",
+  "title": "Веб-сервис, PWA или мобильное приложение: что выбрать",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-03-26"
+ },
+ {
+  "n": 34,
+  "slug": "mikrorazmetka-schema-org",
+  "title": "Микроразметка Schema.org: что она даёт сайту",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-03-29"
+ },
+ {
+  "n": 35,
+  "slug": "ux-audit",
+  "title": "UX-аудит: как найти, где сайт теряет клиентов",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-04-01"
+ },
+ {
+  "n": 36,
+  "slug": "integraciya-s-postavshchikami",
+  "title": "Интеграция с поставщиками: остатки и цены без ручной работы",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-04-04"
+ },
+ {
+  "n": 37,
+  "slug": "neiming",
+  "title": "Нейминг: как придумать название компании или продукта",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-04-07"
+ },
+ {
+  "n": 38,
+  "slug": "ii-brif",
+  "title": "ИИ-бриф: как ассистент помогает собрать задачу на проект",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-04-10"
+ },
+ {
+  "n": 39,
+  "slug": "pereezd-saita-bez-poteri-pozicii",
+  "title": "Переезд сайта без потери позиций в поиске: чек-лист",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-04-13"
+ },
+ {
+  "n": 40,
+  "slug": "sait-restorana",
+  "title": "Сайт ресторана: меню, бронь и доставка",
+  "cluster": "industry",
+  "category": "Отрасли",
+  "date": "2027-04-16"
+ },
+ {
+  "n": 41,
+  "slug": "audit-starogo-saita",
+  "title": "Аудит старого сайта: когда чинить, а когда делать заново",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-04-19"
+ },
+ {
+  "n": 42,
+  "slug": "igra-dlya-akcii",
+  "title": "Игра для акции: механики, призы и защита от накруток",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-04-22"
+ },
+ {
+  "n": 43,
+  "slug": "smeta-sprinty-ili-abonement",
+  "title": "Фиксированная смета, спринты или абонемент: как платить за разработку",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-04-25"
+ },
+ {
+  "n": 44,
+  "slug": "yandex-i-google",
+  "title": "Яндекс и Google: в чём разница для владельца сайта",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-04-28"
+ },
+ {
+  "n": 45,
+  "slug": "tipografika-na-saite",
+  "title": "Типографика на сайте: шрифты, размеры и читаемость",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-05-01"
+ },
+ {
+  "n": 46,
+  "slug": "kartochka-tovara",
+  "title": "Карточка товара, которая продаёт",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-05-04"
+ },
+ {
+  "n": 47,
+  "slug": "rebrending",
+  "title": "Ребрендинг: когда он нужен и как не потерять узнаваемость",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-05-07"
+ },
+ {
+  "n": 48,
+  "slug": "ii-i-personalnye-dannye",
+  "title": "ИИ-сервисы и персональные данные: что можно, а что нет",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-05-10"
+ },
+ {
+  "n": 49,
+  "slug": "skorost-saita-core-web-vitals",
+  "title": "Скорость сайта и Core Web Vitals простыми словами",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-05-13"
+ },
+ {
+  "n": 50,
+  "slug": "cifrovoi-minimum-malogo-biznesa",
+  "title": "Цифровой минимум малого бизнеса: сайт, карты, мессенджеры",
+  "cluster": "industry",
+  "category": "Отрасли",
+  "date": "2027-05-16"
+ },
+ {
+  "n": 51,
+  "slug": "mobilnaya-versiya-saita",
+  "title": "Мобильная версия: почему телефон стал главным экраном",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-05-19"
+ },
+ {
+  "n": 52,
+  "slug": "novogodnii-specproekt",
+  "title": "Новогодний спецпроект: игра или интерактив к празднику",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-05-22"
+ },
+ {
+  "n": 53,
+  "slug": "kak-vybrat-studiyu-razrabotki",
+  "title": "Как выбрать студию разработки: вопросы перед договором",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-05-25"
+ },
+ {
+  "n": 54,
+  "slug": "regionalnoe-seo",
+  "title": "Региональное SEO: как сайту попасть в поиск по городу",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-05-28"
+ },
+ {
+  "n": 55,
+  "slug": "cvet-i-kontrast",
+  "title": "Цвет и контраст в интерфейсе",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-05-31"
+ },
+ {
+  "n": 56,
+  "slug": "onlain-oplata-na-saite",
+  "title": "Онлайн-оплата на сайте: карты, СБП и чеки по 54-ФЗ",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-06-03"
+ },
+ {
+  "n": 57,
+  "slug": "maskot-brenda",
+  "title": "Маскот бренда: зачем компании персонаж",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-06-06"
+ },
+ {
+  "n": 58,
+  "slug": "ii-podbor-tovara",
+  "title": "ИИ-подбор товара в интернет-магазине",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-06-09"
+ },
+ {
+  "n": 59,
+  "slug": "nuzhna-li-cms",
+  "title": "Нужна ли сайту CMS и как выбрать систему управления",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-06-12"
+ },
+ {
+  "n": 60,
+  "slug": "multiyazychnyi-sait",
+  "title": "Многоязычный сайт: как устроить версии на разных языках",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-06-15"
+ },
+ {
+  "n": 61,
+  "slug": "mini-igry-v-telegram",
+  "title": "Мини-игры в Telegram для бизнеса",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-06-18"
+ },
+ {
+  "n": 62,
+  "slug": "brif-na-razrabotku",
+  "title": "Бриф на разработку: что подготовить к первой встрече",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-06-21"
+ },
+ {
+  "n": 63,
+  "slug": "yandex-metrika-nastroika",
+  "title": "Яндекс Метрика: что настроить в первый день",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-06-24"
+ },
+ {
+  "n": 64,
+  "slug": "animacii-na-saite",
+  "title": "Анимации на сайте: когда помогают, а когда мешают",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-06-27"
+ },
+ {
+  "n": 65,
+  "slug": "sait-korporativnyh-podarkov",
+  "title": "Сайт для мерча и корпоративных подарков",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-06-30"
+ },
+ {
+  "n": 66,
+  "slug": "ton-brenda",
+  "title": "Тон бренда: как компания говорит с клиентами",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-07-03"
+ },
+ {
+  "n": 67,
+  "slug": "stoimost-ii-assistenta",
+  "title": "Сколько стоит ИИ-ассистент для бизнеса",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-07-06"
+ },
+ {
+  "n": 68,
+  "slug": "korporativnyi-sait",
+  "title": "Корпоративный сайт: что в нём должно быть сегодня",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-07-09"
+ },
+ {
+  "n": 69,
+  "slug": "sait-teatra-bilety",
+  "title": "Сайт театра: как продавать билеты без посредников",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-07-12"
+ },
+ {
+  "n": 70,
+  "slug": "effekt-promo-igry",
+  "title": "Как измерить эффект промо-игры",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-07-15"
+ },
+ {
+  "n": 71,
+  "slug": "admin-panel",
+  "title": "Админка, которой удобно пользоваться: как проектировать управление сайтом",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-07-18"
+ },
+ {
+  "n": 72,
+  "slug": "bystraya-indeksaciya-indexnow",
+  "title": "Быстрая индексация: IndexNow, sitemap и robots.txt",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-07-21"
+ },
+ {
+  "n": 73,
+  "slug": "3d-i-webgl-na-saite",
+  "title": "3D и WebGL на сайте: эффект и цена",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-07-24"
+ },
+ {
+  "n": 74,
+  "slug": "oformlenie-zakaza",
+  "title": "Оформление заказа: как не терять покупателей в корзине",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-07-27"
+ },
+ {
+  "n": 75,
+  "slug": "aidentika-kultury",
+  "title": "Айдентика для театров, музеев и культурных проектов",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-07-30"
+ },
+ {
+  "n": 76,
+  "slug": "baza-znanii-dlya-ii",
+  "title": "База знаний для ИИ: как научить ассистента отвечать по вашим документам",
+  "cluster": "ai",
+  "category": "ИИ",
+  "date": "2027-08-02"
+ },
+ {
+  "n": 77,
+  "slug": "sait-uchebnogo-centra",
+  "title": "Сайт учебного центра: программы, расписание, запись и оплата",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-08-05"
+ },
+ {
+  "n": 78,
+  "slug": "sait-b2b-kompanii",
+  "title": "Сайт B2B-компании: как объяснить и продать сложный продукт",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-08-08"
+ },
+ {
+  "n": 79,
+  "slug": "igra-na-vystavke",
+  "title": "Игра на стенде выставки: как собрать контакты",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-08-11"
+ },
+ {
+  "n": 80,
+  "slug": "integraciya-sait-crm",
+  "title": "Интеграция сайта с CRM: заявки без потерь",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-08-14"
+ },
+ {
+  "n": 81,
+  "slug": "konversiya-saita",
+  "title": "Конверсия сайта: почему трафик есть, а заявок нет",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-08-17"
+ },
+ {
+  "n": 82,
+  "slug": "temnaya-tema",
+  "title": "Тёмная тема в интерфейсе: правила и ошибки",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-08-20"
+ },
+ {
+  "n": 83,
+  "slug": "b2b-kabinet-optovika",
+  "title": "Кабинет оптового покупателя: заказы, цены и документы онлайн",
+  "cluster": "shop",
+  "category": "Магазины",
+  "date": "2027-08-23"
+ },
+ {
+  "n": 84,
+  "slug": "firmennyi-stil-startapa",
+  "title": "Фирменный стиль для стартапа при скромном бюджете",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-08-26"
+ },
+ {
+  "n": 85,
+  "slug": "podderzhka-saita",
+  "title": "Поддержка сайта после запуска: что входит и сколько стоит",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-08-29"
+ },
+ {
+  "n": 86,
+  "slug": "garantiya-na-sait",
+  "title": "Гарантия на разработку сайта: что студия обязана исправить",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-09-01"
+ },
+ {
+  "n": 87,
+  "slug": "igry-dlya-obucheniya-i-hr",
+  "title": "Игры для обучения сотрудников и HR-бренда",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-09-04"
+ },
+ {
+  "n": 88,
+  "slug": "onlain-zapis-i-bronirovanie",
+  "title": "Онлайн-запись и бронирование на сайте",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-09-07"
+ },
+ {
+  "n": 89,
+  "slug": "teksty-dlya-saita",
+  "title": "Тексты для сайта: кто пишет и как проверить качество",
+  "cluster": "seo",
+  "category": "SEO",
+  "date": "2027-09-10"
+ },
+ {
+  "n": 90,
+  "slug": "interfeis-dlya-vzrosloi-auditorii",
+  "title": "Интерфейс для взрослой аудитории: удобно всем",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-09-13"
+ },
+ {
+  "n": 91,
+  "slug": "sezonnyi-brending",
+  "title": "Сезонные спецпроекты бренда: праздничный логотип и не только",
+  "cluster": "brand",
+  "category": "Брендинг",
+  "date": "2027-09-16"
+ },
+ {
+  "n": 92,
+  "slug": "dostupnost-saita-wcag",
+  "title": "Доступность сайта по WCAG: что сделать без больших затрат",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-09-19"
+ },
+ {
+  "n": 93,
+  "slug": "yuridicheskii-minimum-saita",
+  "title": "152-ФЗ, cookie и согласия: юридический минимум для сайта",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-09-22"
+ },
+ {
+  "n": 94,
+  "slug": "pravila-akcii-s-prizami",
+  "title": "Правила акции с призами: что учесть юридически",
+  "cluster": "games",
+  "category": "Игры",
+  "date": "2027-09-25"
+ },
+ {
+  "n": 95,
+  "slug": "prodazha-biletov-skhema-zala",
+  "title": "Схема зала и продажа билетов: как это устроено технически",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-09-28"
+ },
+ {
+  "n": 96,
+  "slug": "navigaciya-i-menu",
+  "title": "Навигация и меню сайта: как не заблудить посетителя",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-10-01"
+ },
+ {
+  "n": 97,
+  "slug": "formy-zayavok",
+  "title": "Формы заявок, которые заполняют до конца",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-10-04"
+ },
+ {
+  "n": 98,
+  "slug": "hosting-domen-ssl",
+  "title": "Хостинг, домен и SSL: что нужно знать заказчику сайта",
+  "cluster": "sites",
+  "category": "Сайты",
+  "date": "2027-10-07"
+ },
+ {
+  "n": 99,
+  "slug": "chto-avtomatizirovat-v-pervuyu-ochered",
+  "title": "Что автоматизировать в бизнесе в первую очередь",
+  "cluster": "product",
+  "category": "Веб-сервисы",
+  "date": "2027-10-10"
+ },
+ {
+  "n": 100,
+  "slug": "dizain-dashborda",
+  "title": "Дизайн дашборда и кабинета: данные, которые читаются",
+  "cluster": "ux",
+  "category": "UI/UX",
+  "date": "2027-10-13"
+ }
+]

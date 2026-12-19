@@ -5,6 +5,8 @@
  * с сайтом. В статической сборке становится обычным файлом out/llms.txt.
  */
 
+import { getBlogPosts } from "@/components/studio/studio-blog";
+import { BLOG_PATH, blogPath } from "@/components/studio/studio-blog-types";
 import { STUDIO_CASES } from "@/components/studio/studio-cases";
 import { STUDIO_CONTACT_EMAIL, STUDIO_CONTACT_TG, STUDIO_SITE_URL } from "@/components/studio/studio-content";
 import { LOCALE_PATH, UI, localizeContent } from "@/components/studio/studio-i18n";
@@ -19,6 +21,7 @@ function build(): string {
   const ru = localizeContent("ru");
   const services = SERVICES.ru;
   const pricing = PRICING.ru;
+  const posts = getBlogPosts();
   const lines: string[] = [
     "# Студия Леммус (Lemmus Studio)",
     "",
@@ -51,6 +54,16 @@ function build(): string {
     "",
     ...STUDIO_CASES.map((c) => `- [${c.title}](${abs(`/cases/${c.slug}/`)}): ${c.lead}`),
     "",
+    ...(posts.length
+      ? [
+          "## Блог",
+          "",
+          `Статьи студии о разработке сайтов, дизайне, брендинге, играх, ИИ и SEO: ${abs(BLOG_PATH)} (RSS: ${abs(`${BLOG_PATH}rss.xml`)})`,
+          "",
+          ...posts.map((p) => `- [${p.title}](${abs(blogPath(p.slug))}): ${p.description}`),
+          "",
+        ]
+      : []),
     "## Страницы",
     "",
     `- [Главная](${abs(LOCALE_PATH.ru)}): кто мы, проекты, услуги, цены, вопросы и форма заявки`,
@@ -58,6 +71,7 @@ function build(): string {
     `- [Цены](${abs(pricingPath("ru"))}): ${pricing.meta.description}`,
     `- [Работы](${abs(`${LOCALE_PATH.ru}works/`)}): всё портфолио — сайты, интерфейсы, приложения, брендинг и игры`,
     `- [Промо-игры для брендов](${abs("/promo-game/")}): игровые механики для акций и привлечения клиентов`,
+    `- [Блог](${abs(BLOG_PATH)}): практические статьи о сайтах, UX, брендинге, играх, ИИ и SEO`,
     `- [English version](${abs(LOCALE_PATH.en)}): Lemmus Studio — website development, UI/UX design, branding and games`,
     `- [Тоҷикӣ](${abs(LOCALE_PATH.tj)}): Студияи Леммус`,
     "",

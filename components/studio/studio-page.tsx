@@ -75,6 +75,7 @@ import { StudioLocaleProvider, useStudioLocale } from "./studio-locale";
 import { BREAKING_SPACE_SPLIT, ONLY_BREAKING_SPACE, typo } from "./studio-typo";
 import { OPEN_COOKIE_SETTINGS, StudioConsent } from "./studio-consent";
 import { LEGAL_DOCS, LEGAL_DRAFT, legalPath, type LegalBlock, type LegalDoc } from "./studio-legal";
+import { BLOG_PATH, blogDate, blogPath, type BlogPost, type BlogSummary } from "./studio-blog-types";
 import {
   ClientSlotCta,
   DrawnCircle,
@@ -213,6 +214,28 @@ const STYLES = `
 .lmnt-studio :is(h1, h2, h3, h4) { text-wrap: balance; }
 .lmnt-studio :is(p, li, dd, figcaption) { text-wrap: pretty; }
 .st-micro { font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
+/* Текст статьи блога: HTML собирается при сборке из Markdown (studio-blog.ts). */
+.st-prose { font-size: 18px; line-height: 1.7; color: var(--st-text-72); }
+.st-prose > * + * { margin-top: 1.1em; }
+.st-prose h2 { margin-top: 2.4em; padding-top: 1.2em; border-top: 1px solid var(--st-line); color: var(--st-text); font-size: clamp(24px, 2.6vw, 32px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+.st-prose h3 { margin-top: 1.8em; color: var(--st-text); font-size: 21px; font-weight: 500; line-height: 1.3; }
+.st-prose h2 + *, .st-prose h3 + * { margin-top: 0.7em; }
+.st-prose strong { color: var(--st-text); font-weight: 500; }
+.st-prose a { color: var(--st-text); text-decoration: underline; text-decoration-color: var(--st-accent); text-underline-offset: 4px; text-decoration-thickness: 1px; transition: color .2s; }
+.st-prose a:hover { color: var(--st-accent-light); }
+.st-prose ul, .st-prose ol { display: grid; gap: 0.6em; padding-left: 1.4em; }
+.st-prose ul { list-style: none; padding-left: 1.6em; }
+.st-prose ul > li { position: relative; }
+.st-prose ul > li::before { content: ""; position: absolute; left: -1.3em; top: 0.72em; width: 8px; height: 8px; border-radius: 9999px; background: var(--st-accent); }
+.st-prose ol { list-style: decimal; }
+.st-prose ol > li::marker { color: var(--st-accent); font-weight: 500; }
+.st-prose blockquote { border-left: 2px solid var(--st-accent); padding: 4px 0 4px 22px; color: var(--st-text); font-size: 20px; }
+.st-prose .st-table { overflow-x: auto; border: 1px solid var(--st-line); border-radius: 12px; }
+.st-prose table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.st-prose th, .st-prose td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--st-line); }
+.st-prose th { color: var(--st-text); font-weight: 500; background: rgba(255,255,255,0.03); }
+.st-prose tr:last-child td { border-bottom: 0; }
+@media (max-width: 767px) { .st-prose { font-size: 17px; } }
 .st-title { font-size: 38px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
 @media (min-width: 640px) { .st-title { font-size: 46px; } }
 @media (min-width: 1200px) { .st-title { font-size: 56px; } }
@@ -448,6 +471,18 @@ function StudioHeader({ onContact, home = "", page }: { onContact: () => void; h
                     {n.label}
                   </motion.a>
                 ))}
+                {locale === "ru" ? (
+                  <motion.a
+                    href={`${BASE_PATH}${BLOG_PATH}`}
+                    onClick={() => setOpen(false)}
+                    initial={{ opacity: 0, x: 40 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.6, delay: 0.1 + nav.length * 0.08, ease: EASE }}
+                    className="st-ul w-fit text-[36px] font-medium leading-[1.15] tracking-[-0.03em] transition-colors hover:text-[var(--st-accent-light)] sm:text-[44px]"
+                  >
+                    Блог
+                  </motion.a>
+                ) : null}
               </nav>
               <div className="mt-auto border-t border-[var(--st-line)] pt-6">
                 <p className="st-micro mb-4 text-[var(--st-muted)]">{t.contacts}</p>
@@ -2267,6 +2302,7 @@ function StudioFooter() {
           <a href={`${BASE_PATH}${servicesPath(locale)}`} className={link}>{SERVICES[locale].nav}</a>
           <a href={`${BASE_PATH}${pricingPath(locale)}`} className={link}>{PRICING[locale].nav}</a>
           {locale === "ru" ? <GeoCityLink className={link} /> : null}
+          {locale === "ru" ? <a href={`${BASE_PATH}${BLOG_PATH}`} className={link}>Блог</a> : null}
           <a href={STUDIO_PLATFORM_URL} target="_blank" rel="noopener noreferrer" className={link}>{t.platform}</a>
           <a href={STUDIO_CONTACT_TG} target="_blank" rel="noopener noreferrer" className={link}>Telegram</a>
         </nav>
@@ -3857,6 +3893,197 @@ export function StudioLegalPage({ slug }: { slug: string }) {
         <ScrollProgress />
         <StudioHeader onContact={goContact} home={`${BASE_PATH}/`} />
         <LegalBody doc={doc} />
+        <StudioFooter />
+        <GrainOverlay />
+        <CustomCursor />
+      </StudioShell>
+    </StudioLocaleProvider>
+  );
+}
+
+
+/* ───────────────────────────── Блог ───────────────────────────── */
+
+const blogMeta = (p: BlogSummary) => `${blogDate(p.date)} · ${p.readingMinutes} мин`;
+
+/** /blog/ — все вышедшие статьи, новые сверху, с фильтром по рубрикам. */
+function BlogIndexBody({ posts }: { posts: readonly BlogSummary[] }) {
+  const categories = useMemo(() => Array.from(new Set(posts.map((p) => p.category))), [posts]);
+  const [cat, setCat] = useState<string | null>(null);
+  const shown = cat ? posts.filter((p) => p.category === cat) : posts;
+  return (
+    <main>
+      <section className={cn(container, "pb-20 pt-[120px] md:pb-28 md:pt-[160px]")}>
+        <p className="st-micro text-[var(--st-accent)]">Студия Леммус</p>
+        <h1 className="m-0 mt-4 text-[clamp(40px,6vw,88px)] font-normal leading-[1] tracking-[-0.04em]">Блог</h1>
+        <p className="mt-6 max-w-[56ch] text-[18px] leading-[1.55] text-[var(--st-text-72)] md:text-[20px]">
+          {typo("Пишем о том, что делаем каждый день: сайты, магазины и сервисы, интерфейсы, брендинг, промо-игры, ИИ-ассистенты и SEO. Новая статья — раз в три дня.")}
+        </p>
+        {categories.length > 1 ? (
+          <div role="group" aria-label="Рубрики" className="mt-10 flex flex-wrap gap-2">
+            {[null, ...categories].map((c) => (
+              <button
+                key={c ?? "all"}
+                type="button"
+                aria-pressed={cat === c}
+                onClick={() => setCat(c)}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[16px] transition-colors",
+                  cat === c
+                    ? "border-[var(--st-accent)] bg-[var(--st-accent)] text-[var(--st-bg)]"
+                    : "border-[var(--st-line)] text-[var(--st-muted)] hover:border-[var(--st-accent-45)] hover:text-[var(--st-text)]",
+                )}
+              >
+                {c ?? "Все"}
+                <span className={cn("text-[14px] tabular-nums", cat === c ? "opacity-70" : "opacity-60")}>
+                  {c ? posts.filter((p) => p.category === c).length : posts.length}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <ul className="m-0 mt-12 list-none border-t border-[var(--st-line)] p-0">
+          {shown.map((p) => (
+            <li key={p.slug} className="border-b border-[var(--st-line)]">
+              <a
+                href={`${BASE_PATH}${blogPath(p.slug)}`}
+                className={cn("group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 py-7 md:grid-cols-[200px_minmax(0,1.2fr)_minmax(0,1fr)_auto] md:gap-x-10 md:py-9", rowHover)}
+              >
+                {/* Телефон: рубрика и дата, ниже заголовок и описание; ПК: всё в одну строку. */}
+                <span className="col-span-2 flex flex-col gap-1 text-[16px] text-[var(--st-muted)] md:col-span-1">
+                  <span className="text-[var(--st-accent)]">{p.category}</span>
+                  <span>{blogMeta(p)}</span>
+                  {p.scheduled ? <span className="w-fit rounded-full border border-[var(--st-accent-45)] px-2.5 py-0.5 text-[13px] text-[var(--st-accent)]">Запланировано</span> : null}
+                </span>
+                <span className="text-[22px] leading-[1.2] tracking-[-0.01em] transition-colors group-hover:text-[var(--st-accent-light)] md:text-[28px]">{typo(p.title)}</span>
+                <span className="col-span-2 row-start-3 text-[16px] leading-[1.5] text-[var(--st-muted)] md:col-span-1 md:row-start-auto">{typo(p.description)}</span>
+                <span className="col-start-2 row-start-2 md:col-start-auto md:row-start-auto">
+                  <ArrowCircle />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  );
+}
+
+/** Статья: слева оглавление (на ПК), справа текст; ниже — предложение обсудить проект и похожие статьи. */
+function BlogPostBody({ post, related, onContact }: { post: BlogPost; related: readonly BlogSummary[]; onContact: () => void }) {
+  return (
+    <main>
+      <article className={cn(container, "pb-16 pt-[120px] md:pb-24 md:pt-[160px]")}>
+        <nav aria-label="Хлебные крошки" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px] text-[var(--st-muted)]">
+          <a href={`${BASE_PATH}/`} className="st-ul hover:text-[var(--st-text)]">Студия</a>
+          <span aria-hidden>/</span>
+          <a href={`${BASE_PATH}${BLOG_PATH}`} className="st-ul hover:text-[var(--st-text)]">Блог</a>
+          <span aria-hidden>/</span>
+          <span className="text-[var(--st-accent)]">{post.category}</span>
+        </nav>
+        <h1 className="m-0 mt-6 max-w-[22ch] text-[clamp(34px,5vw,72px)] font-normal leading-[1.04] tracking-[-0.035em]">{typo(post.title)}</h1>
+        <p className="mt-6 text-[16px] text-[var(--st-muted)]">
+          <time dateTime={post.date}>{blogDate(post.date)}</time> · {post.readingMinutes} мин чтения · Студия Леммус
+        </p>
+        {post.scheduled ? (
+          <p role="note" className="mt-4 w-fit rounded border border-[var(--st-accent-45)] bg-[var(--st-accent-03)] px-4 py-2 text-[16px]">
+            Предпросмотр: статья ещё не вышла, на сайте появится {blogDate(post.date)}
+          </p>
+        ) : null}
+        <div className="mt-12 grid gap-12 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-20">
+          <nav aria-label="Содержание" className="hidden lg:sticky lg:top-[120px] lg:block lg:self-start">
+            <p className="st-micro text-[var(--st-muted)]">Содержание</p>
+            <ol className="m-0 mt-4 grid list-none gap-3 p-0">
+              {post.toc.map((h) => (
+                <li key={h.id}>
+                  <a href={`#${h.id}`} className="text-[16px] leading-[1.4] text-[var(--st-text-72)] transition-colors hover:text-[var(--st-accent-light)]">
+                    {typo(h.title)}
+                  </a>
+                </li>
+              ))}
+              {post.faq.length ? (
+                <li>
+                  <a href="#faq" className="text-[16px] leading-[1.4] text-[var(--st-text-72)] transition-colors hover:text-[var(--st-accent-light)]">
+                    Частые вопросы
+                  </a>
+                </li>
+              ) : null}
+            </ol>
+          </nav>
+          <div className="max-w-[760px]">
+            <p className="m-0 text-[20px] leading-[1.6] text-[var(--st-text)] md:text-[24px] md:leading-[1.5]">{typo(post.lead)}</p>
+            <div className="st-prose mt-10" dangerouslySetInnerHTML={{ __html: post.html }} />
+            <aside className="mt-16 rounded-[20px] border border-[var(--st-line)] bg-[var(--st-surface)] p-7 md:p-10">
+              <p className="st-micro text-[var(--st-accent)]">Студия Леммус</p>
+              <p className="mt-4 text-[24px] leading-[1.25] tracking-[-0.01em] md:text-[30px]">{typo("Обсудим ваш проект? Ответим в течение дня и назовём сроки и вилку бюджета.")}</p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <button
+                  type="button"
+                  onClick={onContact}
+                  className="group inline-flex items-center gap-3 rounded-full border border-[var(--st-accent)] px-5 py-2.5 text-[16px] font-medium transition-colors hover:border-[var(--st-accent-light)] hover:bg-[rgba(196,238,24,0.1)]"
+                >
+                  Обсудить проект
+                  <ArrowRight className="h-4 w-4 transition-transform duration-[350ms] group-hover:translate-x-[5px]" />
+                </button>
+                <a href={`${BASE_PATH}/pricing/`} className="st-ul text-[16px] text-[var(--st-text-72)] hover:text-[var(--st-text)]">Цены и пакеты</a>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </article>
+      {related.length ? (
+        <section aria-labelledby="blog-related" className={cn(container, "pb-20 md:pb-28")}>
+          <h2 id="blog-related" className="m-0 text-[28px] font-normal tracking-[-0.02em] md:text-[40px]">Читайте также</h2>
+          <ul className="m-0 mt-8 grid list-none gap-4 p-0 md:grid-cols-3">
+            {related.map((p) => (
+              <li key={p.slug}>
+                <a
+                  href={`${BASE_PATH}${blogPath(p.slug)}`}
+                  className={cn("group flex h-full flex-col gap-4 rounded-[20px] border border-[var(--st-line)] p-6 transition-colors hover:border-[var(--st-accent-45)] md:p-7", rowHover)}
+                >
+                  <span className="text-[16px] text-[var(--st-muted)]">
+                    <span className="text-[var(--st-accent)]">{p.category}</span> · {blogMeta(p)}
+                  </span>
+                  <span className="text-[21px] leading-[1.25] transition-colors group-hover:text-[var(--st-accent-light)]">{typo(p.title)}</span>
+                  <span className="mt-auto pt-2">
+                    <ArrowCircle size={40} />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </main>
+  );
+}
+
+export function StudioBlogIndexPage({ posts }: { posts: readonly BlogSummary[] }) {
+  const goContact = useCallback(() => openBrief(), []);
+  return (
+    <StudioLocaleProvider locale="ru">
+      <StudioShell>
+        <SmoothWheel />
+        <ScrollProgress />
+        <StudioHeader onContact={goContact} home={`${BASE_PATH}/`} />
+        <BlogIndexBody posts={posts} />
+        <StudioFooter />
+        <GrainOverlay />
+        <CustomCursor />
+      </StudioShell>
+    </StudioLocaleProvider>
+  );
+}
+
+export function StudioBlogPostPage({ post, related }: { post: BlogPost; related: readonly BlogSummary[] }) {
+  const goContact = useCallback(() => openBrief(), []);
+  return (
+    <StudioLocaleProvider locale="ru">
+      <StudioShell>
+        <SmoothWheel />
+        <ScrollProgress />
+        <StudioHeader onContact={goContact} home={`${BASE_PATH}/`} />
+        <BlogPostBody post={post} related={related} onContact={goContact} />
         <StudioFooter />
         <GrainOverlay />
         <CustomCursor />

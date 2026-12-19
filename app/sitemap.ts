@@ -8,10 +8,12 @@ import { pricingPath } from "@/components/studio/studio-pricing";
 import { servicesPath } from "@/components/studio/studio-services";
 import { STUDIO_CITIES } from "@/components/studio/studio-city";
 import { LEGAL_DOCS, LEGAL_DRAFT, legalPath } from "@/components/studio/studio-legal";
+import { getBlogPosts } from "@/components/studio/studio-blog";
+import { BLOG_PATH, blogPath } from "@/components/studio/studio-blog-types";
 
 export const dynamic = "force-static";
 
-/** Три языковые версии главной, услуг и цен (у каждой — ссылки на остальные, hreflang), городские страницы, кейсы и промо-игры. */
+/** Три языковые версии главной, услуг и цен (у каждой — ссылки на остальные, hreflang), городские страницы, кейсы, промо-игры и блог. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
   const languages = Object.fromEntries(LOCALES.map((l) => [LOCALE_HTML[l], `${STUDIO_SITE_URL}${LOCALE_PATH[l]}`]));
@@ -57,5 +59,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const legal: MetadataRoute.Sitemap = LEGAL_DRAFT
     ? []
     : [`${STUDIO_SITE_URL}/legal/`, ...LEGAL_DOCS.map((d) => `${STUDIO_SITE_URL}${legalPath(d.slug)}`)].map((url) => ({ url, lastModified, changeFrequency: "yearly" as const, priority: 0.3 }));
-  return [...pages, ...cities, ...works, ...translated, ...promo, ...cases, ...legal];
+  // Блог: только вышедшие статьи (будущие появятся в карте со сборкой в день выхода).
+  const posts = getBlogPosts();
+  const blog: MetadataRoute.Sitemap = [
+    { url: `${STUDIO_SITE_URL}${BLOG_PATH}`, lastModified: posts[0] ? new Date(posts[0].date) : lastModified, changeFrequency: "daily", priority: 0.7 },
+    ...posts.map((p) => ({ url: `${STUDIO_SITE_URL}${blogPath(p.slug)}`, lastModified: new Date(p.date), changeFrequency: "monthly" as const, priority: 0.6 })),
+  ];
+  return [...pages, ...cities, ...works, ...translated, ...promo, ...cases, ...blog, ...legal];
 }
