@@ -102,6 +102,9 @@ export type Ui = {
   togetherLines: readonly string[];
   aboutHead: readonly [string, string];
   aboutText: string;
+  teamTitle: string;
+  /** `id` — имя файла фото: public/studio/team/<id>.webp (см. TEAM_PHOTOS в studio-page). */
+  team: readonly { id: "sokolov" | "simakov" | "shabunin"; name: string; role: string }[];
   discuss: string;
   /** Блок «Пакеты и цены» на главной: ориентиры «от», чтобы заказчик понимал порядок цифр до заявки. */
   pricing: {
@@ -236,6 +239,12 @@ const RU: Ui = {
   togetherAria: "Давайте создадим что-то вместе: перейти к форме заявки",
   togetherLines: ["Давайте", "создадим", "что-то вместе"],
   aboutHead: ["Больше, чем", "дизайн"],
+  teamTitle: "Команда",
+  team: [
+    { id: "sokolov", name: "Владислав Соколов", role: "CEO" },
+    { id: "simakov", name: "Александр Симаков", role: "Креативный директор" },
+    { id: "shabunin", name: "Иван Шабунин", role: "Коммерческий директор" },
+  ],
   aboutText:
     "Больше 12 лет в дизайне, продуктовой разработке и визуальных коммуникациях. Соединяем стратегию, дизайн и технологии, чтобы делать продукты с реальной пользой. На этом опыте выросла и наша платформа Lemnity.",
   discuss: "Обсудить проект",
@@ -402,6 +411,12 @@ const EN: Ui = {
   togetherAria: "Let's create something together: go to the request form",
   togetherLines: ["Let's", "create", "something together"],
   aboutHead: ["More than", "design"],
+  teamTitle: "Team",
+  team: [
+    { id: "sokolov", name: "Vladislav Sokolov", role: "CEO" },
+    { id: "simakov", name: "Alexander Simakov", role: "Creative Director" },
+    { id: "shabunin", name: "Ivan Shabunin", role: "Commercial Director" },
+  ],
   aboutText:
     "Over 12 years in design, product development and visual communication. We combine strategy, design and technology to build products that are genuinely useful. Our Lemnity platform grew out of the same experience.",
   discuss: "Discuss a project",
@@ -568,6 +583,12 @@ const TJ: Ui = {
   togetherAria: "Биёед якҷоя чизе созем: гузариш ба шакли дархост",
   togetherLines: ["Биёед", "якҷоя", "чизе созем"],
   aboutHead: ["Бештар аз", "дизайн"],
+  teamTitle: "Даста",
+  team: [
+    { id: "sokolov", name: "Владислав Соколов", role: "CEO" },
+    { id: "simakov", name: "Александр Симаков", role: "Директори эҷодӣ" },
+    { id: "shabunin", name: "Иван Шабунин", role: "Директори тиҷоратӣ" },
+  ],
   aboutText:
     "Зиёда аз 12 сол дар дизайн, таҳияи маҳсулот ва коммуникатсияҳои визуалӣ. Стратегия, дизайн ва технологияҳоро муттаҳид мекунем, то маҳсулоти воқеан муфид созем. Платформаи мо Lemnity низ аз ҳамин таҷриба ба вуҷуд омадааст.",
   discuss: "Муҳокимаи лоиҳа",

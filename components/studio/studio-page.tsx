@@ -1648,7 +1648,82 @@ function About({ onContact }: { onContact: () => void }) {
           </Reveal>
         </div>
       </div>
+      <Team />
     </section>
+  );
+}
+
+/** Инициалы для заглушки вместо фото: «Александр Симаков» → «АС». */
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+
+/**
+ * Портреты команды: файл public/studio/team/<id>.webp (вертикальный, 4:5).
+ */
+const TEAM_PHOTOS: Record<"sokolov" | "simakov" | "shabunin", string | null> = {
+  sokolov: "/studio/team/sokolov.webp",
+  simakov: "/studio/team/simakov.webp",
+  shabunin: "/studio/team/shabunin.webp",
+};
+
+function Team() {
+  const { t } = useStudioLocale();
+  return (
+    // Та же сетка, что у блока «О студии» выше: слева подпись, справа портреты (на всю ширину они выходили слишком высокими).
+    <div className={cn(container, "grid gap-y-6 pb-16 md:grid-cols-[minmax(0,34fr)_minmax(0,66fr)] md:gap-x-8 md:border-t md:border-[var(--st-line)] md:pb-20 md:pt-12 lg:gap-x-10")}>
+      <Reveal>
+        <h3 id="team-title" className="st-micro text-[14px] text-[var(--st-muted)]">
+          {t.teamTitle}
+        </h3>
+      </Reveal>
+      {/* На телефоне — лента с прокруткой вбок от края до края экрана (три портрета в столбик слишком длинные), с md — три колонки. */}
+      <ul
+        aria-labelledby="team-title"
+        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:gap-6 [&::-webkit-scrollbar]:hidden"
+      >
+        {t.team.map((m, i) => {
+          const photo = TEAM_PHOTOS[m.id];
+          return (
+            <li key={m.id} className="w-[72%] shrink-0 snap-start sm:w-[46%] md:w-auto">
+              <Reveal delay={0.08 * i}>
+                <figure className="group">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] border border-[var(--st-line)] bg-[#111]">
+                    {photo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`${BASE_PATH}${photo}`}
+                        alt={m.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover grayscale transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.03] group-hover:grayscale-0"
+                      />
+                    )}
+                    {!photo && (
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 grid place-items-center bg-[radial-gradient(120%_90%_at_50%_0%,rgba(196,238,24,0.07),transparent_60%)]"
+                      >
+                        <span className="text-[64px] leading-none tracking-[0.04em] text-[rgba(244,241,236,0.18)] transition-colors duration-500 group-hover:text-[var(--st-accent-35)] lg:text-[72px]">
+                          {initials(m.name)}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                  <figcaption className="mt-4 md:mt-5">
+                    <span className="block text-[20px] leading-[1.2] lg:text-[22px]">{m.name}</span>
+                    <span className="mt-1.5 block text-[16px] text-[var(--st-muted)]">{m.role}</span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
