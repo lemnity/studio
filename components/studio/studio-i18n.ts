@@ -68,6 +68,9 @@ export type Ui = {
   /** Статус игр Lemnity: ещё дорабатываются. */
   inDevelopment: string;
   ourProduct: string;
+  /** Полоса собственных продуктов студии под клиентскими проектами. */
+  ourProducts: string;
+  platformBadge: string;
   workTitle: string;
   workText: string;
   closeView: string;
@@ -139,14 +142,25 @@ export type Ui = {
     failMail: string;
     /** Обязательная галочка согласия: текст до ссылки, ссылка на политику, текст после (с пробелом, если нужен). */
     consent: readonly [before: string, link: string, after: string];
+    /** Ссылка на условия рассылки после галочки «Хочу получать рассылку». */
+    newsletterTerms: string;
+    /** Строка под галочками со ссылкой на политику обработки ПДн. */
+    policyNote: readonly [string, string];
     errConsent: string;
     /** Необязательные галочки: рассылка, NDA до обсуждения, можно позвонить. */
     options: { newsletter: string; nda: string; call: string };
   };
   orderProject: string;
   footerTagline: string;
+  /** Подпись к логотипу Минцифры: ООО «ЛЕМНИТИ» в реестре аккредитованных ИТ-компаний. */
+  accreditation: readonly [string, string];
+  mincifryAlt: string;
+  ardaAlt: string;
   platform: string;
   privacy: string;
+  cookieSettings: string;
+  company: string;
+  documents: string;
   linksAria: string;
   preloaderTagline: string;
   ticker: readonly string[];
@@ -163,7 +177,7 @@ const RU: Ui = {
   closeMenu: "Закрыть меню",
   menu: "Меню",
   contacts: "Контакты",
-  heroEyebrow: "Студия Леммус · Разработка · UI/UX · Брендинг",
+  heroEyebrow: "Студия Леммус · Разработка · UI/UX · Игры",
   heroLines: ["Делаем", "сложное", "простым."],
   heroAccent: 2,
   heroScale: 1,
@@ -179,7 +193,7 @@ const RU: Ui = {
   manifesto:
     "Студия Леммус соединяет дизайн и технологии, чтобы создавать сайты, игры и [цифровые продукты]. От идеи до [UX], [UI], [кода] и запуска. За нами — [12 лет опыта] и команда, которой важны качество, ясность и смысл. Дизайнеры, которые думают как инженеры. Инженеры, которые проектируют с чувством. Вместе мы превращаем [сложное] в [простое], которое работает.",
   seeWork: "Смотреть работы",
-  writeUs: "Написать нам",
+  writeUs: "Обсудить проект",
   heroSide: { top: ["Идеи", "Продукты", "Люди"], since: "Студия Леммус", places: ["Тюмень", "Россия", "Весь мир"] },
   openProject: (title) => `Открыть проект ${title}`,
   cursorView: "Смотреть",
@@ -188,6 +202,8 @@ const RU: Ui = {
   gameBadge: "Игра",
   inDevelopment: "В доработке",
   ourProduct: "Наш продукт",
+  ourProducts: "Наши продукты",
+  platformBadge: "Платформа",
   workTitle: "Избранные проекты",
   workText: "Продукты, бренды и цифровые решения, которые превращают идеи в работающие вещи.",
   closeView: "Закрыть просмотр",
@@ -286,7 +302,10 @@ const RU: Ui = {
     sendAnother: "Отправить ещё одну",
     failText: "Не получилось отправить заявку. Напишите нам в Telegram или на почту — ответим так же быстро.",
     failMail: "Отправить письмом",
-    consent: ["Даю согласие на обработку персональных данных и принимаю", "Политику конфиденциальности", ""],
+    // Согласие — отдельным документом, без «принимаю политику» (ч. 1 ст. 9 152-ФЗ в ред. 156-ФЗ, с 01.09.2025).
+    consent: ["Даю согласие на обработку персональных данных на условиях", "Согласия", ""],
+    newsletterTerms: "условия рассылки",
+    policyNote: ["Как мы обрабатываем данные —", "Политика обработки персональных данных"],
     errConsent: "Отметьте согласие на обработку персональных данных",
     options: {
       newsletter: "Хочу получать рассылку Студии Леммус: кейсы, новости и полезные материалы — не чаще раза в месяц",
@@ -294,10 +313,16 @@ const RU: Ui = {
       call: "Можно позвонить или написать в мессенджер для уточнения деталей",
     },
   },
-  orderProject: "Заказать проект",
+  orderProject: "Обсудить проект",
   footerTagline: "Дизайн. Продукты. Идеи.",
+  accreditation: ["Аккредитованная", "ИТ-компания"],
+  mincifryAlt: "Минцифры России",
+  ardaAlt: "ARDA — Ассоциация развития digital-агентств",
   platform: "Продукты",
-  privacy: "Конфиденциальность",
+  privacy: "Политика конфиденциальности",
+  cookieSettings: "Настройки cookie",
+  company: "Реквизиты",
+  documents: "Документы",
   linksAria: "Ссылки",
   preloaderTagline: "Дизайн · Продукты · Идеи",
   ticker: ["Сайты", "Интерфейсы", "Брендинг", "Продукты", "Приложения", "Lemnity"],
@@ -318,7 +343,7 @@ const EN: Ui = {
   closeMenu: "Close menu",
   menu: "Menu",
   contacts: "Contact",
-  heroEyebrow: "Lemmus Studio · Development · UI/UX · Branding",
+  heroEyebrow: "Lemmus Studio · Development · UI/UX · Games",
   heroLines: ["We make", "the complex", "simple."],
   heroAccent: 2,
   heroScale: 0.76,
@@ -334,7 +359,7 @@ const EN: Ui = {
   manifesto:
     "Lemmus Studio brings design and technology together to create websites, games and [digital products]. From idea to [UX], [UI], [code] and launch. Behind it stand [12 years of experience] and a team that cares about craft, clarity and purpose. Designers who think like engineers. Engineers who design with feeling. Together, we turn [complexity] into [simplicity] that works.",
   seeWork: "See our work",
-  writeUs: "Write to us",
+  writeUs: "Discuss a project",
   heroSide: { top: ["Ideas", "Products", "People"], since: "Lemmus Studio", places: ["Cyprus", "Russia", "Worldwide"] },
   openProject: (title) => `Open project ${title}`,
   cursorView: "View",
@@ -343,6 +368,8 @@ const EN: Ui = {
   gameBadge: "Game",
   inDevelopment: "In development",
   ourProduct: "Our product",
+  ourProducts: "Our products",
+  platformBadge: "Platform",
   workTitle: "Selected projects",
   workText: "Products, brands and digital solutions that turn ideas into things that work.",
   closeView: "Close preview",
@@ -441,7 +468,9 @@ const EN: Ui = {
     sendAnother: "Send another",
     failText: "We couldn't send your request. Please message us on Telegram or by email, and we'll reply just as fast.",
     failMail: "Send by email",
-    consent: ["I consent to the processing of my personal data and accept the", "Privacy Policy", ""],
+    consent: ["I consent to the processing of my personal data under the", "Consent terms", ""],
+    newsletterTerms: "newsletter terms",
+    policyNote: ["How we process your data:", "Personal Data Policy"],
     errConsent: "Please tick the consent to personal data processing",
     options: {
       newsletter: "I'd like to receive the Lemmus Studio newsletter: case studies, news and useful materials — no more than once a month",
@@ -449,10 +478,16 @@ const EN: Ui = {
       call: "You can call or message me to clarify details",
     },
   },
-  orderProject: "Start a project",
+  orderProject: "Discuss a project",
   footerTagline: "Design. Products. Ideas.",
+  accreditation: ["Accredited", "IT company"],
+  mincifryAlt: "Ministry of Digital Development of Russia",
+  ardaAlt: "ARDA — Association for the Development of Digital Agencies",
   platform: "Products",
-  privacy: "Privacy",
+  privacy: "Privacy policy",
+  cookieSettings: "Cookie settings",
+  company: "Company details",
+  documents: "Legal",
   linksAria: "Links",
   preloaderTagline: "Design · Products · Ideas",
   ticker: ["Websites", "Interfaces", "Branding", "Products", "Apps", "Lemnity"],
@@ -473,7 +508,7 @@ const TJ: Ui = {
   closeMenu: "Пӯшидани меню",
   menu: "Меню",
   contacts: "Тамос",
-  heroEyebrow: "Студияи Леммус · Таҳия · UI/UX · Брендинг",
+  heroEyebrow: "Студияи Леммус · Таҳия · UI/UX · Бозиҳо",
   heroLines: ["Мураккабро", "содда", "мекунем."],
   heroAccent: 1,
   heroScale: 0.78,
@@ -490,7 +525,7 @@ const TJ: Ui = {
   manifesto:
     "Студияи Леммус дизайн ва технологияро муттаҳид мекунад, то сайтҳо, бозиҳо ва [маҳсулоти рақамӣ] созад. Аз ғоя то [UX], [UI], [код] ва оғоз. Пушти мо [12 сол таҷриба] ва дастае истодааст, ки барояш сифат, равшанӣ ва маъно муҳим аст. Дизайнерҳое, ки мисли муҳандисон фикр мекунанд. Муҳандисоне, ки бо эҳсос тарҳрезӣ мекунанд. Якҷоя мо [мураккабро] [содда] ва коркунанда мекунем.",
   seeWork: "Дидани корҳо",
-  writeUs: "Ба мо нависед",
+  writeUs: "Муҳокимаи лоиҳа",
   heroSide: { top: ["Ғояҳо", "Маҳсулот", "Одамон"], since: "Студияи Леммус", places: ["Тоҷикистон", "Русия", "Тамоми ҷаҳон"] },
   openProject: (title) => `Кушодани лоиҳаи ${title}`,
   cursorView: "Дидан",
@@ -499,6 +534,8 @@ const TJ: Ui = {
   gameBadge: "Бозӣ",
   inDevelopment: "Дар такмил",
   ourProduct: "Маҳсулоти мо",
+  ourProducts: "Маҳсулотҳои мо",
+  platformBadge: "Платформа",
   workTitle: "Лоиҳаҳои мунтахаб",
   workText: "Маҳсулот, брендҳо ва ҳалли рақамӣ, ки ғояҳоро ба чизҳои коркунанда табдил медиҳанд.",
   closeView: "Пӯшидани намоиш",
@@ -597,7 +634,9 @@ const TJ: Ui = {
     sendAnother: "Боз як дархост",
     failText: "Дархостро фиристода натавонистем. Ба мо дар Telegram ё ба почта нависед, ҳамон қадар зуд ҷавоб медиҳем.",
     failMail: "Бо почта фиристодан",
-    consent: ["Ба коркарди маълумоти шахсӣ розигӣ медиҳам ва", "Сиёсати махфият", "ро қабул мекунам"],
+    consent: ["Ба коркарди маълумоти шахсӣ дар асоси", "Розинома", "розигӣ медиҳам"],
+    newsletterTerms: "шартҳои хабарнома",
+    policyNote: ["Чӣ тавр мо маълумотро коркард мекунем —", "Сиёсати коркарди маълумоти шахсӣ"],
     errConsent: "Розигӣ ба коркарди маълумоти шахсиро қайд кунед",
     options: {
       newsletter: "Мехоҳам хабарномаи Студияи Леммусро гирам: кейсҳо, хабарҳо ва маводи муфид — на бештар аз як бор дар як моҳ",
@@ -605,10 +644,16 @@ const TJ: Ui = {
       call: "Барои аниқ кардани тафсилот занг задан ё дар мессенҷер навиштан мумкин аст",
     },
   },
-  orderProject: "Фармоиши лоиҳа",
+  orderProject: "Муҳокимаи лоиҳа",
   footerTagline: "Дизайн. Маҳсулот. Ғояҳо.",
+  accreditation: ["Ширкати IT-и", "аккредитатсияшуда"],
+  mincifryAlt: "Вазорати рақамии Русия",
+  ardaAlt: "ARDA — Ассотсиатсияи рушди агентиҳои digital",
   platform: "Маҳсулот",
-  privacy: "Махфият",
+  privacy: "Сиёсати махфият",
+  cookieSettings: "Танзимоти cookie",
+  company: "Реквизитҳо",
+  documents: "Ҳуҷҷатҳо",
   linksAria: "Пайвандҳо",
   preloaderTagline: "Дизайн · Маҳсулот · Ғояҳо",
   ticker: ["Сайтҳо", "Интерфейсҳо", "Брендинг", "Маҳсулот", "Барномаҳо", "Lemnity"],

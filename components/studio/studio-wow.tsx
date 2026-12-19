@@ -37,6 +37,7 @@ import { STUDIO_CLIENTS, clientLogoFilter } from "./studio-content";
 import { EASE, useMediaQuery } from "./studio-effects";
 import { STUDIO_INTRO_ATTR } from "./studio-intro";
 import { useStudioLocale } from "./studio-locale";
+import { BREAKING_SPACE } from "./studio-typo";
 
 /** Резкий «занавес» illan: медленный старт и финиш, быстрая середина. */
 const CURTAIN = [0.76, 0, 0.24, 1] as const;
@@ -86,10 +87,9 @@ export function StudioPreloader() {
     }
     html.style.overflow = "hidden";
 
-    // Настоящая загрузка: ждём саму страницу (window load), шрифты и все картинки страницы — превью проектов,
-    // работ, логотипы, игры. Картинки заранее кладём в кеш браузера, поэтому после заставки они показываются
-    // сразу, а не догружаются на глазах. Полноразмерные картинки лайтбокса сюда не входят: они грузятся
-    // при открытии. Счётчик показывает реальную долю загруженного и плавно догоняет её.
+    // Настоящая загрузка, но только того, что видно на первом экране: шрифты и картинки выше сгиба.
+    // Остальные картинки грузятся лениво (loading="lazy") по мере прокрутки — заставка их не ждёт,
+    // иначе на медленном интернете она висела бы секундами. Счётчик показывает реальную долю загруженного.
     let cancelled = false;
     let done = 0;
     let total = 1;
@@ -98,7 +98,7 @@ export function StudioPreloader() {
     let outTimer = 0;
     const started = performance.now();
     const MIN_SHOW = 900; // заставка не мигает на быстром интернете
-    const MAX_WAIT = 15000; // и не держит дольше 15 с на очень медленном
+    const MAX_WAIT = 2500; // и не держит дольше 2,5 с на очень медленном
 
     const finish = () => {
       if (finished || cancelled) return;
@@ -108,6 +108,7 @@ export function StudioPreloader() {
 
     const urls = new Set<string>();
     document.querySelectorAll<HTMLImageElement>("img").forEach((img) => {
+      if (img.getBoundingClientRect().top > window.innerHeight) return;
       const src = img.currentSrc || img.getAttribute("src");
       if (src && !src.startsWith("data:")) urls.add(new URL(src, location.href).href);
     });
@@ -121,11 +122,6 @@ export function StudioPreloader() {
         }),
     );
     tasks.push(document.fonts ? document.fonts.ready : Promise.resolve());
-    tasks.push(
-      document.readyState === "complete"
-        ? Promise.resolve()
-        : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true })),
-    );
     total = tasks.length;
     tasks.forEach((task) =>
       task.then(() => {
@@ -342,7 +338,7 @@ export function LineReveal({ text, delay = 0, className }: { text: string; delay
     return () => window.removeEventListener("resize", assign);
   }, [text, delay]);
 
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = text.split(BREAKING_SPACE).filter(Boolean);
   return (
     <span ref={ref} className={cn("st-lr", inView && "st-lr-on", className)}>
       <span className="sr-only">{text}</span>
@@ -519,8 +515,9 @@ export function LogoSlots() {
                   loading="lazy"
                   decoding="async"
                   draggable={false}
-                  style={{ filter: clientLogoFilter(c) }}
-                  className="h-auto max-h-[34px] w-auto max-w-[62%] opacity-60 transition-opacity duration-300 md:max-h-[46px]"
+                  // Оптическое выравнивание: высота ~ 1/√(ширина/высота), у всех знаков примерно одна площадь.
+                  style={{ filter: clientLogoFilter(c), height: `calc(var(--logo-k) / ${Math.sqrt(c.width / c.height).toFixed(3)})` }}
+                  className="w-auto max-w-[68%] object-contain opacity-60 transition-opacity duration-300 [--logo-k:54px] md:[--logo-k:74px]"
                 />
               </motion.div>
             </AnimatePresence>
@@ -575,7 +572,8 @@ export function DrawnCircle({ children, delay = 0.5 }: { children: ReactNode; de
         aria-hidden
         viewBox="0 0 300 120"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute -left-[9%] -top-[20%] h-[140%] w-[118%] overflow-visible"
+        // Овал с запасом вокруг слова (раньше линия проходила по буквам): шире и выше на ~8%.
+        className="pointer-events-none absolute -left-[13%] -top-[30%] h-[160%] w-[126%] overflow-visible"
       >
         <motion.path
           d="M262 26C210 6 74 4 30 34C-4 58 22 104 128 110C222 116 298 92 288 54C280 22 214 10 150 14"

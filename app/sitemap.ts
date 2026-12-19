@@ -7,6 +7,7 @@ import { PROMO_PATH } from "@/components/studio/studio-promo";
 import { pricingPath } from "@/components/studio/studio-pricing";
 import { servicesPath } from "@/components/studio/studio-services";
 import { STUDIO_CITIES } from "@/components/studio/studio-city";
+import { LEGAL_DOCS, LEGAL_DRAFT, legalPath } from "@/components/studio/studio-legal";
 
 export const dynamic = "force-static";
 
@@ -52,5 +53,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly",
     priority: 0.9,
   }));
-  return [...pages, ...cities, ...works, ...translated, ...promo, ...cases];
+  // Документы попадают в карту сайта, только когда реквизиты оператора заполнены (не черновик).
+  const legal: MetadataRoute.Sitemap = LEGAL_DRAFT
+    ? []
+    : [`${STUDIO_SITE_URL}/legal/`, ...LEGAL_DOCS.map((d) => `${STUDIO_SITE_URL}${legalPath(d.slug)}`)].map((url) => ({ url, lastModified, changeFrequency: "yearly" as const, priority: 0.3 }));
+  return [...pages, ...cities, ...works, ...translated, ...promo, ...cases, ...legal];
 }

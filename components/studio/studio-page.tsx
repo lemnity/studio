@@ -27,7 +27,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Globe, Heart, Mail, Menu, MoreHorizontal, Plus, Quote, Send, X, ZoomIn } from "lucide-react";
-import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 
 import { LemmusLogo } from "@/components/lemmus-logo";
 import { BASE_PATH, cn } from "@/lib/utils";
@@ -41,6 +41,10 @@ import {
   STUDIO_PLATFORM_URL,
   PROMO_TOPIC,
   STUDIO_PRIVACY_URL,
+  STUDIO_CONSENT_URL,
+  STUDIO_MARKETING_URL,
+  STUDIO_COOKIES_URL,
+  STUDIO_LEGAL_URL,
   clientLogoFilter,
   type StudioProject,
   type StudioService,
@@ -68,6 +72,9 @@ import { STUDIO_CITIES, cityBySlug, type StudioCity } from "./studio-city";
 import { StudioHexSphere } from "./studio-hex-sphere";
 import { LOCALES, LOCALE_HTML, LOCALE_LABEL, LOCALE_NAME, LOCALE_PATH, type Locale, type StudioContent, type Ui } from "./studio-i18n";
 import { StudioLocaleProvider, useStudioLocale } from "./studio-locale";
+import { BREAKING_SPACE_SPLIT, ONLY_BREAKING_SPACE, typo } from "./studio-typo";
+import { OPEN_COOKIE_SETTINGS, StudioConsent } from "./studio-consent";
+import { LEGAL_DOCS, LEGAL_DRAFT, legalPath, type LegalBlock, type LegalDoc } from "./studio-legal";
 import {
   ClientSlotCta,
   DrawnCircle,
@@ -202,6 +209,9 @@ const STYLES = `
 .lmnt-studio ::selection { background: var(--st-accent); color: var(--st-bg); }
 .lmnt-studio [id] { scroll-margin-top: 73px; }
 @media (min-width: 900px) { .lmnt-studio [id] { scroll-margin-top: 89px; } }
+/* Заголовки — ровными строками, абзацы — без одинокого слова в последней строке. */
+.lmnt-studio :is(h1, h2, h3, h4) { text-wrap: balance; }
+.lmnt-studio :is(p, li, dd, figcaption) { text-wrap: pretty; }
 .st-micro { font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
 .st-title { font-size: 38px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
 @media (min-width: 640px) { .st-title { font-size: 46px; } }
@@ -340,7 +350,17 @@ function StudioHeader({ onContact, home = "", page }: { onContact: () => void; h
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 40));
+  // Над светлым блоком полупрозрачная тёмная шапка смешивается с бежевым в грязно-серый — там она сплошная.
+  const [onLight, setOnLight] = useState(false);
+  useMotionValueEvent(scrollY, "change", (v) => {
+    setScrolled(v > 40);
+    setOnLight(
+      Array.from(document.querySelectorAll(".st-light")).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top < 88 && r.bottom > 0;
+      }),
+    );
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -359,13 +379,15 @@ function StudioHeader({ onContact, home = "", page }: { onContact: () => void; h
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-[400ms]",
-          scrolled ? "border-[var(--st-line)] bg-[rgba(3,3,3,0.72)] backdrop-blur-[14px]" : "border-transparent bg-transparent",
+          scrolled
+            ? cn("border-[var(--st-line)] backdrop-blur-[14px]", onLight ? "bg-[var(--st-bg)]" : "bg-[rgba(3,3,3,0.72)]")
+            : "border-transparent bg-transparent",
         )}
       >
         <motion.div initial={{ opacity: 0, y: -24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-          <div className={cn(container, "grid h-[72px] grid-cols-[1fr_auto] items-center md:h-[88px] xl:grid-cols-[1fr_auto_1fr]")}>
+          <div className={cn(container, "grid h-[72px] grid-cols-[1fr_auto] items-center gap-x-4 md:h-[88px] xl:grid-cols-[1fr_auto_1fr]")}>
             <a href={`${home}#top`} aria-label={t.homeAria} className="flex items-center gap-3 justify-self-start">
-              <LemmusLogo sniff className="h-6 w-auto text-[var(--st-text)] md:h-7" />
+              <LemmusLogo sniff className="h-5 w-auto text-[var(--st-text)] min-[400px]:h-6 md:h-7" />
             </a>
             {/* На 16px меню и фраза справа помещаются в строку только на широком экране; уже — кнопка меню. */}
             <nav aria-label={t.sectionsAria} className="hidden items-center gap-8 xl:flex 2xl:gap-12">
@@ -375,7 +397,7 @@ function StudioHeader({ onContact, home = "", page }: { onContact: () => void; h
                 </a>
               ))}
             </nav>
-            <div className="flex items-center gap-4 justify-self-end">
+            <div className="flex items-center gap-3 justify-self-end sm:gap-4">
               <LangSwitch page={page} />
               <button type="button" aria-label={t.openMenu} onClick={() => setOpen(true)} className="st-round">
                 <Menu className="h-4 w-4 xl:hidden" />
@@ -501,7 +523,6 @@ function Hero({ onContact }: { onContact: () => void }) {
     animate: shown,
     transition: { duration: 0.7, delay, ease: EASE },
   });
-  const side = [...t.heroSide.top, t.heroSide.since, ...t.heroSide.places];
 
   return (
     <section id="top" ref={ref} className="relative overflow-hidden">
@@ -559,13 +580,10 @@ function Hero({ onContact }: { onContact: () => void }) {
               </span>
             </motion.div>
 
-            <motion.div {...fadeIn(0.9)} className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 md:hidden">
-              {side.map((label) => (
-                <span key={label} className="st-micro text-[16px] leading-[1.9] tracking-[0.12em] text-[var(--st-muted)]">
-                  {label}
-                </span>
-              ))}
-              <Globe aria-hidden className="st-spin h-4 w-4 text-[var(--st-muted)]" />
+            {/* На телефоне боковая колонка — одна строка с географией: столбик подписей превращался в набор слов. */}
+            <motion.div {...fadeIn(0.9)} className="mt-8 flex items-center gap-3 md:hidden">
+              <Globe aria-hidden className="st-spin h-4 w-4 shrink-0 text-[var(--st-muted)]" />
+              <span className="st-micro text-[14px] tracking-[0.12em] text-[var(--st-muted)]">{t.heroSide.places.join(" · ")}</span>
             </motion.div>
           </div>
         </motion.div>
@@ -615,9 +633,9 @@ function parseManifesto(text: string): ManifestoWord[] {
   let glue = false;
   for (const [i, segment] of text.split(/\[([^\]]+)\]/).entries()) {
     const accent = i % 2 === 1;
-    for (const piece of segment.split(/(\s+)/)) {
+    for (const piece of segment.split(BREAKING_SPACE_SPLIT)) {
       if (!piece) continue;
-      if (/^\s+$/.test(piece)) {
+      if (ONLY_BREAKING_SPACE.test(piece)) {
         if (words.length) words[words.length - 1].space = true;
         glue = false;
         continue;
@@ -636,7 +654,7 @@ function Manifesto() {
   const { t } = useStudioLocale();
   const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.6"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.8"] });
   const words = parseManifesto(t.manifesto);
 
   return (
@@ -744,106 +762,68 @@ const rowHover =
   "[&:hover_.st-row-arrow]:-rotate-45 [&:hover_.st-row-arrow]:border-[var(--st-accent)] [&:hover_.st-row-arrow]:bg-[var(--st-accent)] [&:hover_.st-row-arrow]:text-[var(--st-bg)]";
 
 /**
- * Lemnity в первом ряду проектов (вариант «Витрина»): тёмная карточка, текст слева, скриншот платформы
- * справа до края ячейки и плавно уходит в фон; на телефоне скриншот сверху.
+ * Собственный продукт студии (Lemnity и игры) в полосе «Наши продукты» под клиентскими проектами.
+ * Три одинаковые карточки: обложка 4:3 во всю ширину, под ней тип и статус мелкой строкой, название,
+ * описание. У Lemnity обложка — знак на акцентном фоне: скриншот платформы слишком мелкий для крупного кадра.
  */
-function FlagshipRow({ project }: { project: StudioProject }) {
-  const { t } = useStudioLocale();
-  return (
-    <Reveal className="md:col-span-2 xl:col-span-1">
-      <a
-        href={project.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t.openProject(project.title)}
-        data-cursor={t.cursorView}
-        className={cn(
-          "st-cell grid h-full overflow-hidden rounded-xl border border-[var(--st-line)] bg-[var(--st-surface)] md:min-h-[440px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] [&:hover_.st-flag-media]:scale-[1.04]",
-          rowHover,
-        )}
-      >
-        <span className="absolute left-6 top-6 z-[2] hidden text-[16px] tracking-[0.12em] text-[var(--st-accent)] lg:block">{project.number}</span>
-        <div className="relative z-[1] flex min-w-0 flex-col justify-center gap-5 p-6 md:gap-6 md:p-10 lg:py-12 lg:pl-12 lg:pr-6">
-          <span className="w-fit rounded-full bg-[var(--st-accent)] px-3 py-1 text-[16px] font-semibold uppercase tracking-[0.12em] text-[var(--st-bg)]">
-            {t.ourProduct}
-          </span>
-          <h3 className="m-0 leading-none">
-            {project.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={project.logo.src} alt={project.title} width={project.logo.width} height={project.logo.height} className="block h-[48px] w-auto max-w-full md:h-[56px]" />
-            ) : (
-              <span className="text-5xl">{project.title}</span>
-            )}
-          </h3>
-          <p className="max-w-[34ch] text-[17px] leading-[1.5] text-[rgba(244,241,236,0.85)] md:text-lg">
-            <VariableProximity text={project.description} />
-          </p>
-          <div className="flex flex-wrap items-center gap-5">
-            <ArrowCircle size={52} />
-            <span className="text-[16px] text-[var(--st-muted)]">{project.tags.map((tag) => `#${tag}`).join("  ")}</span>
-          </div>
-        </div>
-        {/*
-          Кадр с ноутбуком из концепт-картинки (466 px в ширину): показываем его почти в натуральном размере,
-          вплотную к правому краю ячейки, а не растягиваем на всю высоту — иначе он размывается.
-          Картинка сдвинута вверх на 176 px исходника из 216 видимых, чтобы надписи концепта остались за кадром.
-        */}
-        <div className="relative order-first aspect-[466/216] overflow-hidden lg:order-none lg:self-center">
-          <div className="st-flag-media absolute inset-0 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={project.image} alt="" loading="lazy" decoding="async" className="absolute left-0 top-[-81.5%] h-auto w-full max-w-none" />
-          </div>
-          {/* Скриншот плавно уходит в подложку карточки: слева на ПК, снизу на телефоне. */}
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[var(--st-surface)] to-transparent to-35% lg:bg-gradient-to-r lg:to-25%" />
-        </div>
-      </a>
-    </Reveal>
-  );
-}
-
-/**
- * Игра Lemnity в первом ряду проектов (вариант «Витрина»): картинка во всю ширину карточки, статус
- * «В доработке» плашкой на картинке, над названием — подпись «Игра · Lemnity».
- */
-function GameCard({ project, index }: { project: StudioProject; index: number }) {
+function ProductCard({ project, index }: { project: StudioProject; index: number }) {
   const { t } = useStudioLocale();
   const Card = project.url ? "a" : "div";
   const link = project.url
     ? { href: project.url, target: "_blank", rel: "noopener noreferrer", "aria-label": t.openProject(project.title) }
     : {};
+  const meta = [project.game ? t.gameBadge : t.platformBadge, project.game && !project.url ? t.inDevelopment : null].filter(Boolean).join(" · ");
   return (
-    <Reveal delay={0.1 + index * 0.08}>
+    <Reveal delay={0.08 * index} className="h-full">
       <Card
         {...link}
-        data-cursor={project.url ? t.cursorView : t.gameBadge}
-        className="st-cell group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--st-line)] bg-[var(--st-surface)]"
+        data-cursor={project.url ? t.cursorView : undefined}
+        className={cn("st-cell group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--st-line)] bg-[var(--st-surface)]", project.url && rowHover)}
       >
-        <div className={cn("relative aspect-[4/3] overflow-hidden border-b border-[var(--st-line)]", project.contain && "bg-[#0d0d0d]")}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={project.image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            style={{ objectPosition: project.focus }}
-            className={cn(
-              "absolute inset-0 h-full w-full transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]",
-              project.contain ? "object-contain p-[8%]" : "object-cover",
+        <div
+          className={cn(
+            "relative aspect-[4/3] overflow-hidden border-b border-[var(--st-line)]",
+            project.flagship && "bg-[var(--st-accent)]",
+            // Фон как у краёв картинки-логотипа (#0d0d0d), чтобы не было видно её границ.
+            project.contain && "bg-[#0d0d0d]",
+          )}
+        >
+          <div className="absolute inset-0 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
+            {project.flagship && project.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={project.logo.src}
+                alt=""
+                width={project.logo.width}
+                height={project.logo.height}
+                className="absolute left-1/2 top-1/2 w-[62%] -translate-x-1/2 -translate-y-1/2 [filter:brightness(0)]"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={project.image}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: project.focus }}
+                className={cn("absolute inset-0 h-full w-full", project.contain ? "object-contain p-[7%]" : "object-cover")}
+              />
             )}
-          />
-          <span className="st-micro absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-[rgba(3,3,3,0.72)] px-3 py-1.5 text-[var(--st-accent)] backdrop-blur-md">
-            <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--st-accent)]" />
-            {t.inDevelopment}
-          </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-2.5 p-5">
-          <span className="st-micro text-[var(--st-muted)]">{t.gameBadge} · Lemnity</span>
+        <div className="flex flex-1 flex-col gap-2.5 p-5 md:p-6">
+          <span className="st-micro text-[14px] text-[var(--st-muted)]">{meta}</span>
           <h3 className="text-[24px] font-normal leading-[1.15] tracking-[-0.02em] transition-colors group-hover:text-[var(--st-accent-light)]">
             <VariableProximity text={project.title} />
           </h3>
           <p className="text-[16px] leading-[1.5] text-[var(--st-text-72)]">
             <VariableProximity text={project.description} />
           </p>
+          {project.url ? (
+            <span className="mt-auto pt-3">
+              <ArrowCircle />
+            </span>
+          ) : null}
         </div>
       </Card>
     </Reveal>
@@ -922,10 +902,16 @@ const PREVIEW_W = 380;
 const PREVIEW_H = 240;
 
 function Projects() {
-  const { t, c } = useStudioLocale();
-  const [flagship, ...others] = c.projects;
-  const games = others.filter((p) => p.game);
-  const rest = others.filter((p) => !p.game);
+  const { t, c, locale } = useStudioLocale();
+  // Свои продукты (Lemnity, игры) — отдельной полосой ниже; клиентские проекты идут первыми:
+  // сначала с готовым кейсом, затем запущенные, в конце — ещё не запущенные. Номера — по порядку показа.
+  const products = c.projects.filter((p) => p.flagship || p.game);
+  const rank = (p: StudioProject) => (p.soon ? 2 : locale === "ru" && caseByProject(p.id) ? 0 : 1);
+  const rest = c.projects
+    .filter((p) => !p.flagship && !p.game)
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i)
+    .map(({ p }, i) => ({ ...p, number: String(i + 1).padStart(2, "0") }));
   const reduce = useReducedMotion();
   const canHover = useMediaQuery("(hover: hover) and (pointer: fine) and (min-width: 900px)");
   const [hovered, setHovered] = useState<StudioProject | null>(null);
@@ -944,18 +930,19 @@ function Projects() {
       <div className={cn(container, "py-16 md:py-12")}>
         <SectionHead id="work-title" title={t.workTitle} text={t.workText} />
         <div onPointerMove={canHover ? follow : undefined} className="border-t border-[var(--st-line)]">
-          {/* Первый ряд: Lemnity на 60% ширины и две игры по 20%; на планшете игры под ним, на телефоне — столбиком. */}
-          <div className="grid gap-4 border-b border-[var(--st-line)] py-6 md:grid-cols-2 md:py-8 xl:grid-cols-[3fr_1fr_1fr]">
-            <FlagshipRow project={flagship} />
-            {games.map((g, i) => (
-              <GameCard key={g.id} project={g} index={i} />
-            ))}
-          </div>
           <ul className="m-0 list-none p-0">
             {rest.map((p) => (
               <ProjectRow key={p.id} project={p} onHover={canHover ? setHovered : () => {}} />
             ))}
           </ul>
+        </div>
+        <h3 id="products-title" className="st-micro mb-6 mt-14 text-[var(--st-muted)] md:mt-20">
+          {t.ourProducts}
+        </h3>
+        <div aria-labelledby="products-title" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((p, i) => (
+            <ProductCard key={p.id} project={p} index={i} />
+          ))}
         </div>
       </div>
 
@@ -1092,6 +1079,103 @@ function Lightbox({ index, onClose, onChange }: { index: number | null; onClose:
   );
 }
 
+/**
+ * Раскладка «кирпичиком»: индексы работ по колонкам, каждая следующая — в самую короткую колонку.
+ */
+function balanceColumns(works: readonly { width: number; height: number }[], n: number): number[][] {
+  const cols: number[][] = Array.from({ length: n }, () => []);
+  const heights = new Array<number>(n).fill(0);
+  works.forEach((w, i) => {
+    const ci = heights.indexOf(Math.min(...heights));
+    cols[ci].push(i);
+    heights[ci] += w.height / w.width + 0.04;
+  });
+  return cols;
+}
+
+/**
+ * Колонки галереи одной высоты: после отрисовки меряем колонки и обрезаем все по самой короткой,
+ * срез прячем под градиентом в цвет фона — низ галереи одна ровная линия. Скрытый вариант раскладки
+ * (другое число колонок) имеет нулевую высоту и не обрезается.
+ */
+function GalleryColumns({ count, className, onOpen }: { count: number; className: string; onOpen: (i: number) => void }) {
+  const { c } = useStudioLocale();
+  const cols = useMemo(() => balanceColumns(c.works, count), [c.works, count]);
+  const refs = useRef<(HTMLUListElement | null)[]>([]);
+  const [cut, setCut] = useState<number | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      const hs = refs.current.map((el) => el?.offsetHeight ?? 0);
+      const min = Math.min(...hs);
+      setCut(min > 0 ? min : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    refs.current.forEach((el) => el && ro.observe(el));
+    return () => ro.disconnect();
+  }, [cols]);
+  return (
+    <div className={cn("relative items-start gap-3 md:gap-[18px]", className)}>
+      {cols.map((col, ci) => (
+        <div key={ci} className="overflow-hidden" style={cut ? { height: cut } : undefined}>
+          <ul
+            ref={(el) => {
+              refs.current[ci] = el;
+            }}
+            className="m-0 grid list-none gap-3 p-0 md:gap-[18px]"
+          >
+            {col.map((i) => (
+              <li key={c.works[i].src}>
+                <GalleryTile index={i} onOpen={onOpen} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {cut ? <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--st-bg)] to-transparent" /> : null}
+    </div>
+  );
+}
+
+function GalleryTile({ index, onOpen }: { index: number; onOpen: (i: number) => void }) {
+  const { t, c } = useStudioLocale();
+  const w = c.works[index];
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0 }}
+      transition={{ duration: 0.7, delay: (index % 3) * 0.08, ease: EASE }}
+    >
+      <button
+        type="button"
+        onClick={() => onOpen(index)}
+        aria-label={t.openWork(w.alt)}
+        aria-haspopup="dialog"
+        data-cursor={t.cursorOpen}
+        className="group relative block w-full overflow-hidden rounded border border-[var(--st-line)] bg-[var(--st-surface)] transition-[border-color,box-shadow] duration-[400ms] hover:border-[var(--st-accent-45)] hover:shadow-[0_0_28px_rgba(196,238,24,0.12)] focus-visible:border-[var(--st-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--st-accent)]"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={w.src}
+          alt={w.alt}
+          width={w.width}
+          height={w.height}
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+        />
+        <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent from-40% to-[rgba(3,3,3,0.55)] opacity-0 transition-opacity duration-[400ms] group-hover:opacity-100 group-focus-visible:opacity-100">
+          {/* С мышью вместо значка лупы появляется круг курсора «Открыть». */}
+          <span className="grid h-[52px] w-[52px] scale-[0.8] place-items-center rounded-full bg-[var(--st-accent)] text-[var(--st-bg)] transition-transform duration-[400ms] group-hover:scale-100 [@media(hover:hover)_and_(pointer:fine)]:hidden">
+            <ZoomIn className="h-5 w-5" />
+          </span>
+        </span>
+      </button>
+    </motion.div>
+  );
+}
+
 function Gallery() {
   const { t, c, locale } = useStudioLocale();
   const [active, setActive] = useState<number | null>(null);
@@ -1100,44 +1184,18 @@ function Gallery() {
     <section id="gallery" aria-labelledby="gallery-title">
       <div className={cn(container, "py-16 md:py-20")}>
         <SectionHead id="gallery-title" title={t.galleryTitle} text={t.galleryText} />
-        <ul className="m-0 list-none columns-2 gap-3 p-0 md:columns-3 md:gap-[18px] min-[1440px]:columns-4 [&>li]:mb-3 md:[&>li]:mb-[18px]">
-          {c.works.map((w, i) => (
-            <li key={w.src} className="break-inside-avoid">
-              <motion.div
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.7, delay: (i % 3) * 0.08, ease: EASE }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setActive(i)}
-                  aria-label={t.openWork(w.alt)}
-                  aria-haspopup="dialog"
-                  data-cursor={t.cursorOpen}
-                  className="group relative block w-full overflow-hidden rounded border border-[var(--st-line)] bg-[var(--st-surface)] transition-[border-color,box-shadow] duration-[400ms] hover:border-[var(--st-accent-45)] hover:shadow-[0_0_28px_rgba(196,238,24,0.12)] focus-visible:border-[var(--st-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--st-accent)]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={w.src}
-                    alt={w.alt}
-                    width={w.width}
-                    height={w.height}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-auto w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
-                  />
-                  <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent from-40% to-[rgba(3,3,3,0.55)] opacity-0 transition-opacity duration-[400ms] group-hover:opacity-100 group-focus-visible:opacity-100">
-                    {/* С мышью вместо значка лупы появляется круг курсора «Открыть». */}
-                    <span className="grid h-[52px] w-[52px] scale-[0.8] place-items-center rounded-full bg-[var(--st-accent)] text-[var(--st-bg)] transition-transform duration-[400ms] group-hover:scale-100 [@media(hover:hover)_and_(pointer:fine)]:hidden">
-                      <ZoomIn className="h-5 w-5" />
-                    </span>
-                  </span>
-                </button>
-              </motion.div>
-            </li>
-          ))}
-        </ul>
+        {/*
+          Колонки собираем заранее: каждая работа уходит в самую короткую колонку (по пропорциям картинок),
+          а затем все обрезаются по самой короткой. CSS columns раскладывали по порядку и оставляли дыру до 400 px.
+          Раскладка своя для 2, 3 и 4 колонок; скрытые варианты картинок не грузят (loading="lazy").
+        */}
+        {([
+          [2, "grid-cols-2 md:hidden"],
+          [3, "hidden grid-cols-3 md:grid min-[1440px]:hidden"],
+          [4, "hidden grid-cols-4 min-[1440px]:grid"],
+        ] as const).map(([n, cls]) => (
+          <GalleryColumns key={n} count={n} className={cls} onOpen={setActive} />
+        ))}
         <Reveal>
           <a
             href={worksPath(locale)}
@@ -1167,8 +1225,10 @@ function ClientLogo({ client }: { client: StudioContent["clients"][number] }) {
         loading="lazy"
         decoding="async"
         draggable={false}
-        style={{ filter: clientLogoFilter(client) }}
-        className="h-auto max-h-[34px] w-auto max-w-[62%] opacity-50 transition-opacity md:max-h-[42px]"
+        // Оптическое выравнивание: у всех знаков примерно одна площадь, высота ~ 1/√(ширина/высота).
+        // Иначе вытянутые логотипы выглядят крупными, а квадратные — крошечными.
+        style={{ filter: clientLogoFilter(client), height: `calc(var(--logo-k) / ${Math.sqrt(client.width / client.height).toFixed(3)})` }}
+        className="w-auto max-w-[68%] object-contain opacity-50 transition-opacity [--logo-k:54px] md:[--logo-k:70px]"
       />
     </div>
   );
@@ -1243,7 +1303,7 @@ function Services() {
   const { t, c } = useStudioLocale();
   return (
     <section id="services" aria-labelledby="services-title" data-cursor-tone="dark" className="st-light">
-      <div className={cn(container, "py-16 md:py-20")}>
+      <div className={cn(container, "pb-16 pt-8 md:pb-20 md:pt-10")}>
         <SectionHead id="services-title" title={t.servicesTitle} text={t.servicesText} />
         <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-6">
           {c.services.map((s, i) => (
@@ -1305,7 +1365,8 @@ function PlanCard({ plan, accent, onContact, more }: { plan: Plan; accent?: bool
   const { t } = useStudioLocale();
   return (
     <article className={cn(cardClass, "flex-1", accent && "border-[var(--st-accent-45)]")}>
-      <h3 className="text-xl font-medium leading-[1.25] tracking-[-0.01em] md:text-[22px]">{plan.name}</h3>
+      {/* Место под две строки названия: цены соседних карточек в ряду стоят на одной линии. */}
+      <h3 className="text-xl font-medium leading-[1.25] tracking-[-0.01em] md:min-h-[2.5em] md:text-[22px]">{plan.name}</h3>
       <p className="grid gap-2">
         <span className={cn("text-[32px] font-normal leading-none tracking-[-0.03em] md:text-[36px]", accent && "text-[var(--st-accent)]")}>{plan.price}</span>
         <span className="text-[16px] text-[var(--st-muted)]">{plan.term}</span>
@@ -1318,7 +1379,13 @@ function PlanCard({ plan, accent, onContact, more }: { plan: Plan; accent?: bool
           </li>
         ))}
       </ul>
-      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-4">
+      {more ? (
+        <a href={more.href} className="st-ul w-fit text-[16px] text-[var(--st-muted)] transition-colors hover:text-[var(--st-text)]">
+          {more.label}
+        </a>
+      ) : null}
+      {/* Внизу только кнопка — у всех карточек ряда она на одной высоте. */}
+      <div className="mt-auto pt-4">
         <button
           type="button"
           onClick={onContact}
@@ -1327,11 +1394,6 @@ function PlanCard({ plan, accent, onContact, more }: { plan: Plan; accent?: bool
           {t.pricing.discuss}
           <ArrowRight className="h-4 w-4 transition-transform duration-[350ms] group-hover:translate-x-[5px]" />
         </button>
-        {more ? (
-          <a href={more.href} className="st-ul text-[16px] text-[var(--st-muted)] transition-colors hover:text-[var(--st-text)]">
-            {more.label}
-          </a>
-        ) : null}
       </div>
     </article>
   );
@@ -1343,7 +1405,7 @@ function Pricing({ onContact }: { onContact: () => void }) {
   const p = t.pricing;
   return (
     <section id="pricing" aria-labelledby="pricing-title">
-      <div className={cn(container, "py-16 md:py-20")}>
+      <div className={cn(container, "pb-16 pt-8 md:pb-20 md:pt-10")}>
         <SectionHead id="pricing-title" title={p.title} text={p.text} />
         <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 md:gap-4 xl:grid-cols-4">
           {p.plans.map((plan, i) => (
@@ -1455,8 +1517,9 @@ function Word({ children, progress, index, total }: { children: ReactNode; progr
   const stagger = staggerFor(total);
   const span = 1 + (total - 1) * stagger;
   const local = useTransform(progress, (p) => Math.min(1, Math.max(0, p * span - index * stagger)));
-  const opacity = useTransform(local, [0, 1], [0.1, 1]);
-  const filter = useTransform(local, (t) => `blur(${((1 - t) * 4).toFixed(2)}px)`);
+  // Ещё не проявленные слова остаются читаемыми: 25% непрозрачности и лёгкое размытие, а не «туман».
+  const opacity = useTransform(local, [0, 1], [0.25, 1]);
+  const filter = useTransform(local, (t) => `blur(${((1 - t) * 1.5).toFixed(2)}px)`);
   return <motion.span style={{ opacity, filter, display: "inline-block", whiteSpace: "pre" }}>{children}</motion.span>;
 }
 
@@ -1464,7 +1527,7 @@ function QuoteBlock() {
   const { c } = useStudioLocale();
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress: words } = useScroll({ target: ref, offset: ["start 0.92", "start 0.25"] });
+  const { scrollYProgress: words } = useScroll({ target: ref, offset: ["start 0.92", "start 0.5"] });
   const { scrollYProgress: tilt } = useScroll({ target: ref, offset: ["start end", "start 0.25"] });
   const rotate = useTransform(tilt, [0, 1], [3, 0]);
   const lines = c.quote.map((l) => l.split(" "));
@@ -1731,7 +1794,7 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
   const reduce = useReducedMotion();
   const wide = useMediaQuery("(min-width: 768px)");
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start 95%", "start 30%"] });
-  const formY = useTransform(scrollYProgress, [0, 1], [reduce || !wide ? 0 : 224, 0]);
+  const formY = useTransform(scrollYProgress, [0, 1], [reduce || !wide ? 0 : 96, 0]);
 
   // Заявка уходит в группу Telegram через приёмник на сервере; если он недоступен — предлагаем Telegram и почту.
   /** Источник визита из рекламы (см. studio-metrika.tsx) одной строкой: «yandex / cpc / кампания / запрос». */
@@ -1854,7 +1917,7 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
               </button>
             </div>
           ) : (
-          <form onSubmit={onSubmit} onFocus={markStarted} noValidate aria-busy={state === "sending"} className="rounded border border-[var(--st-line)] bg-[var(--st-surface)] p-6 md:p-10">
+          <form onSubmit={onSubmit} onFocus={markStarted} noValidate aria-busy={state === "sending"} className="ym-disable-keys rounded border border-[var(--st-line)] bg-[var(--st-surface)] p-6 md:p-10">
             <fieldset>
               <legend className="st-micro mb-4 text-[var(--st-muted)]">{f.need}</legend>
               <div className="flex flex-wrap gap-2">
@@ -1901,7 +1964,7 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
                   }} required aria-required="true" />
                 <span>
                   {f.consent[0]}{" "}
-                  <a href={STUDIO_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="text-[var(--st-text)] underline underline-offset-4 hover:text-[var(--st-accent-light)]">
+                  <a href={STUDIO_CONSENT_URL} target="_blank" rel="noopener noreferrer" className="text-[var(--st-text)] underline underline-offset-4 hover:text-[var(--st-accent-light)]">
                     {f.consent[1]}
                   </a>
                   {f.consent[2]} <span aria-hidden className="text-[var(--st-accent)]">*</span>
@@ -1910,10 +1973,27 @@ function Contact({ initialTopic = 0 }: { initialTopic?: number }) {
               {(Object.keys(f.options) as (keyof ContactOptions)[]).map((key) => (
                 <label key={key} className="st-check">
                   <input type="checkbox" checked={options[key]} onChange={(e) => setOptions((o) => ({ ...o, [key]: e.target.checked }))} />
-                  <span>{f.options[key]}</span>
+                  <span>
+                    {f.options[key]}
+                    {key === "newsletter" ? (
+                      <>
+                        {" ("}
+                        <a href={STUDIO_MARKETING_URL} target="_blank" rel="noopener noreferrer" className="text-[var(--st-text)] underline underline-offset-4 hover:text-[var(--st-accent-light)]">
+                          {f.newsletterTerms}
+                        </a>
+                        {")"}
+                      </>
+                    ) : null}
+                  </span>
                 </label>
               ))}
             </div>
+            <p className="mt-4 text-[14px] leading-[1.5] text-[var(--st-muted)]">
+              {f.policyNote[0]}{" "}
+              <a href={STUDIO_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-[var(--st-text)]">
+                {f.policyNote[1]}
+              </a>
+            </p>
             {error ? (
               <p role="alert" className="mt-4 text-[16px] text-[#ff7b6b]">
                 {error}
@@ -1963,12 +2043,21 @@ function FloatingCta({ onContact }: { onContact: () => void }) {
 
   useEffect(() => {
     let frame = 0;
+    let lastY = window.scrollY;
+    // На телефоне кнопка стоит по центру поверх текста: прячем её, пока читают (листают вниз),
+    // и возвращаем при прокрутке вверх — жест «ищу, куда нажать».
+    let readingDown = false;
     const update = () => {
       frame = 0;
       const y = window.scrollY;
+      const dy = y - lastY;
+      if (Math.abs(dy) > 6) {
+        readingDown = dy > 0 && window.innerWidth < 768;
+        lastY = y;
+      }
       const contact = document.getElementById("contact");
       const contactTop = contact ? contact.getBoundingClientRect().top + y : Infinity;
-      setVisible(y > window.innerHeight * 0.6 && y + window.innerHeight < contactTop + 160);
+      setVisible(!readingDown && y > window.innerHeight * 0.6 && y + window.innerHeight < contactTop + 160);
       const ctaY = window.innerHeight - 48;
       setOnLight(
         Array.from(document.querySelectorAll(".st-light")).some((el) => {
@@ -1999,7 +2088,7 @@ function FloatingCta({ onContact }: { onContact: () => void }) {
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: 80 }}
           transition={{ duration: 0.5, ease: EASE }}
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] z-[45] flex justify-center"
+          className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] z-[45] flex justify-center md:justify-end md:pr-8 lg:pr-12"
         >
           <button
             type="button"
@@ -2088,18 +2177,17 @@ function StudioFooter() {
   // Нижняя строка подвала — намеренно мельче остального сайта (исключение из минимума 16px): служебные подписи.
   // «!» нужен, потому что размер и разрядку задаёт и сам .st-micro, а его стили подключаются позже Tailwind.
   const micro = "st-micro !text-[12px] !tracking-[0.2em] text-[var(--st-muted)]";
-  const link = cn(micro, "transition-colors hover:text-[var(--st-text)]");
+  // Невидимый вертикальный отступ увеличивает зону нажатия на телефоне до ~42 px, не сдвигая вёрстку.
+  const link = cn(micro, "-my-3 inline-block py-3 transition-colors hover:text-[var(--st-text)]");
   return (
     <footer className="border-t border-[var(--st-line)]">
       <div className={cn(container, "pt-14 md:pt-20")}>
         <FooterMark />
       </div>
-      {/* Две строки: слева знак и слоган, справа разделы одной строкой; ниже — копирайт и политика. */}
+      {/* Две строки: слева слоган, справа разделы одной строкой; ниже — копирайт и политика. */}
       <div className={cn(container, "grid gap-8 pb-8 pt-10 md:grid-cols-[auto_1fr] md:items-end md:gap-12 md:pt-12")}>
-        <div className="flex flex-col gap-3">
-          <LemmusLogo mark={false} className="h-6 w-auto self-start text-[var(--st-text)]" />
-          <p className={micro}>{t.footerTagline}</p>
-        </div>
+        {/* Знак здесь не повторяем: прямо над этой строкой стоит большой вордмарк. */}
+        <p className={micro}>{t.footerTagline}</p>
         <nav aria-label={t.linksAria} className="flex flex-wrap gap-x-8 gap-y-3 md:justify-end">
           <a href={`${BASE_PATH}${servicesPath(locale)}`} className={link}>{SERVICES[locale].nav}</a>
           <a href={`${BASE_PATH}${pricingPath(locale)}`} className={link}>{PRICING[locale].nav}</a>
@@ -2107,6 +2195,29 @@ function StudioFooter() {
           <a href={STUDIO_PLATFORM_URL} target="_blank" rel="noopener noreferrer" className={link}>{t.platform}</a>
           <a href={STUDIO_CONTACT_TG} target="_blank" rel="noopener noreferrer" className={link}>Telegram</a>
         </nav>
+      </div>
+      {/* Аккредитация Минцифры (как в подвале lemnity.ru) и ARDA. */}
+      <div className={cn(container, "flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-[var(--st-line)] py-7")}>
+        <div className="flex items-center gap-4">
+          <span className="text-[14px] leading-snug text-[var(--st-muted)]">
+            {t.accreditation[0]}
+            <br />
+            {t.accreditation[1]}
+          </span>
+          <span aria-hidden className="h-10 w-px bg-[var(--st-line)]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${BASE_PATH}/studio/badges/mincifry.svg`} alt={t.mincifryAlt} width={152} height={32} loading="lazy" className="h-8 w-auto opacity-80" />
+        </div>
+        <a
+          href="https://arda.digital"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.ardaAlt}
+          className="opacity-60 transition-opacity hover:opacity-100"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${BASE_PATH}/studio/badges/arda.png`} alt="" width={501} height={174} loading="lazy" className="h-7 w-auto" />
+        </a>
       </div>
       <div className={cn(container, "flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-[var(--st-line)] py-6")}>
         <span className={micro}>
@@ -2120,7 +2231,12 @@ function StudioFooter() {
               IP Geolocation by DB-IP
             </a>
           ) : null}
-          <a href={STUDIO_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className={link}>{t.privacy}</a>
+          {/* Политика — прямой ссылкой на каждой странице (ч. 2 ст. 18.1 152-ФЗ), остальные документы — на /legal/. */}
+          <a href={STUDIO_PRIVACY_URL} className={link}>{t.privacy}</a>
+          <a href={STUDIO_LEGAL_URL} className={link}>{t.documents}</a>
+          <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS))} className={link}>
+            {t.cookieSettings}
+          </button>
         </div>
       </div>
     </footer>
@@ -2294,7 +2410,7 @@ function BrowserShot({ src, url, alt, priority }: { src: string; url?: string; a
           <i className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.14)]" />
           <i className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.14)]" />
         </span>
-        {url ? <span className="truncate text-[14px] text-[var(--st-muted)]">{url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span> : null}
+        {url ? <span className="truncate text-[14px] text-[var(--st-muted)]">{url.replace(/^https?:\/\//, "").replace(/[?#].*$/, "").replace(/\/$/, "")}</span> : null}
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} width={1440} height={900} loading={priority ? "eager" : "lazy"} decoding="async" className="block h-auto w-full" />
@@ -2908,7 +3024,8 @@ function PackageCard({ plan, index, onContact }: { plan: PricingPackage; index: 
   return (
     <article className={cn(cardClass, "flex-1", index === 0 && "border-[var(--st-accent-45)]")}>
       <span aria-hidden className="st-micro text-[var(--st-accent)]">/ {pad(index + 1)}</span>
-      <h3 className="text-xl font-medium leading-[1.25] tracking-[-0.01em] md:text-[22px]">{plan.name}</h3>
+      {/* Место под две строки названия: цены соседних карточек в ряду стоят на одной линии. */}
+      <h3 className="text-xl font-medium leading-[1.25] tracking-[-0.01em] md:min-h-[2.5em] md:text-[22px]">{plan.name}</h3>
       <p className="grid gap-2">
         <span className="text-[32px] font-normal leading-none tracking-[-0.03em] md:text-[36px]">{plan.price}</span>
         <span className="text-[16px] text-[var(--st-muted)]">{plan.term}</span>
@@ -3487,6 +3604,7 @@ function StudioShell({ children }: { children: ReactNode }) {
       </style>
       {children}
       <BriefChat />
+      <StudioConsent />
     </div>
   );
 }
@@ -3531,5 +3649,143 @@ function StudioPageBody({ onContact: goContact }: { onContact: () => void }) {
       <GrainOverlay />
       <CustomCursor />
     </StudioShell>
+  );
+}
+
+/* ───────────────────────────── Юридические документы ───────────────────────────── */
+
+function LegalBlockView({ block }: { block: LegalBlock }) {
+  if (typeof block === "string") return <p className="m-0 text-[16px] leading-[1.7] text-[var(--st-text-72)] md:text-[17px]">{typo(block)}</p>;
+  return (
+    <ul className="m-0 grid list-none gap-2 p-0">
+      {block.list.map((item) => (
+        <li key={item} className="relative pl-[18px] text-[16px] leading-[1.65] text-[var(--st-text-72)] before:absolute before:left-0 before:top-[0.8em] before:h-px before:w-2 before:bg-[var(--st-accent)] md:text-[17px]">
+          {typo(item)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Страница документа (политика, согласия, cookie): обычный текст на узкой колонке, слева — список документов. */
+function LegalBody({ doc }: { doc: LegalDoc }) {
+  return (
+    <main>
+      <section className={cn(container, "pb-20 pt-[120px] md:pb-28 md:pt-[160px]")}>
+        <div className="grid gap-12 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-20">
+          <nav aria-label="Документы" className="lg:sticky lg:top-[120px] lg:self-start">
+            <a href={`${BASE_PATH}/legal/`} className="st-micro st-ul text-[var(--st-muted)] hover:text-[var(--st-text)]">
+              Документы
+            </a>
+            <ul className="m-0 mt-4 grid list-none gap-3 p-0">
+              {LEGAL_DOCS.map((d) => (
+                <li key={d.slug}>
+                  <a
+                    href={`${BASE_PATH}${legalPath(d.slug)}`}
+                    aria-current={d.slug === doc.slug ? "page" : undefined}
+                    className={cn("st-ul text-[16px] transition-colors hover:text-[var(--st-accent-light)]", d.slug === doc.slug ? "text-[var(--st-accent)]" : "text-[var(--st-text-72)]")}
+                  >
+                    {d.short}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <article className="max-w-[760px]">
+            <h1 className="m-0 text-[clamp(34px,4.6vw,60px)] font-normal leading-[1.05] tracking-[-0.03em]">{typo(doc.title)}</h1>
+            <p className="mt-5 text-[16px] text-[var(--st-muted)]">Редакция от {doc.updated}</p>
+            {LEGAL_DRAFT ? (
+              <p role="note" className="mt-6 rounded border border-[var(--st-accent-45)] bg-[var(--st-accent-03)] p-4 text-[16px] leading-[1.6]">
+                Черновик: реквизиты оператора ещё не заполнены (поля в [квадратных скобках]). Документ не опубликован официально.
+              </p>
+            ) : null}
+            {doc.intro ? (
+              <div className="mt-8 grid gap-4">
+                {doc.intro.map((b, i) => (
+                  <LegalBlockView key={i} block={b} />
+                ))}
+              </div>
+            ) : null}
+            {doc.sections.map((sec, si) => (
+              <section key={si} className="mt-12 grid gap-4 border-t border-[var(--st-line)] pt-8">
+                <h2 className="m-0 text-[22px] font-medium leading-[1.25] tracking-[-0.01em] md:text-[24px]">
+                  {si + 1}. {typo(sec.title)}
+                </h2>
+                {sec.blocks.map((b, i) => (
+                  <LegalBlockView key={i} block={b} />
+                ))}
+              </section>
+            ))}
+          </article>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/** /legal/ — список документов студии. */
+function LegalIndexBody() {
+  return (
+    <main>
+      <section className={cn(container, "pb-20 pt-[120px] md:pb-28 md:pt-[160px]")}>
+        <p className="st-micro text-[var(--st-accent)]">Студия Леммус</p>
+        <h1 className="m-0 mt-4 text-[clamp(40px,6vw,88px)] font-normal leading-[1] tracking-[-0.04em]">Документы</h1>
+        <ul className="m-0 mt-12 list-none border-t border-[var(--st-line)] p-0">
+          {LEGAL_DOCS.map((d, i) => (
+            <li key={d.slug} className="border-b border-[var(--st-line)]">
+              <a
+                href={`${BASE_PATH}${legalPath(d.slug)}`}
+                className={cn("group grid grid-cols-[40px_1fr_auto] items-center gap-x-4 gap-y-2 py-6 md:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_auto] md:gap-x-8 md:py-7", rowHover)}
+              >
+                {/* Телефон: номер · название · стрелка, описание второй строкой; ПК: всё в одну строку. */}
+                <span className="col-start-1 row-start-1 text-[16px] tracking-[0.12em] text-[var(--st-muted)]">{String(i + 1).padStart(2, "0")}</span>
+                <span className="col-start-2 row-start-1 text-[22px] leading-[1.2] tracking-[-0.01em] transition-colors group-hover:text-[var(--st-accent-light)] md:text-[28px]">{typo(d.title)}</span>
+                <span className="col-start-2 row-start-2 text-[16px] leading-[1.5] text-[var(--st-muted)] md:col-start-3 md:row-start-1">{typo(d.description)}</span>
+                <span className="col-start-3 row-start-1 md:col-start-4">
+                  <ArrowCircle />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-[16px] text-[var(--st-muted)]">Редакция от {LEGAL_DOCS[0].updated}</p>
+      </section>
+    </main>
+  );
+}
+
+export function StudioLegalIndexPage() {
+  const goContact = useCallback(() => openBrief(), []);
+  return (
+    <StudioLocaleProvider locale="ru">
+      <StudioShell>
+        <SmoothWheel />
+        <ScrollProgress />
+        <StudioHeader onContact={goContact} home={`${BASE_PATH}/`} />
+        <LegalIndexBody />
+        <StudioFooter />
+        <GrainOverlay />
+        <CustomCursor />
+      </StudioShell>
+    </StudioLocaleProvider>
+  );
+}
+
+export function StudioLegalPage({ slug }: { slug: string }) {
+  const doc = LEGAL_DOCS.find((d) => d.slug === slug);
+  const goContact = useCallback(() => openBrief(), []);
+  if (!doc) return null;
+  return (
+    <StudioLocaleProvider locale="ru">
+      <StudioShell>
+        <SmoothWheel />
+        <ScrollProgress />
+        <StudioHeader onContact={goContact} home={`${BASE_PATH}/`} />
+        <LegalBody doc={doc} />
+        <StudioFooter />
+        <GrainOverlay />
+        <CustomCursor />
+      </StudioShell>
+    </StudioLocaleProvider>
   );
 }

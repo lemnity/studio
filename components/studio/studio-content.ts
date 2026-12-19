@@ -10,18 +10,27 @@ import { asset } from "@/lib/utils";
 
 /** Адрес этого сайта: canonical, sitemap, Open Graph. Задаётся при выкатке через NEXT_PUBLIC_SITE_URL. */
 export const STUDIO_SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://lemmus.studio").replace(/\/+$/, "");
-/** Платформа Lemnity и её политика конфиденциальности — сайт студии своих документов не держит. */
+/** Платформа Lemnity — собственный продукт студии. */
 export const STUDIO_PLATFORM_URL = "https://lemnity.ru";
-export const STUDIO_PRIVACY_URL = "https://lemnity.ru/docs/privacy";
+/**
+ * Документы студии (studio-legal.ts, страницы /legal/<slug>/). Абсолютные адреса: зеркало на GitHub Pages
+ * тоже ведёт на документы основного сайта.
+ */
+export const STUDIO_PRIVACY_URL = `${STUDIO_SITE_URL}/legal/privacy/`;
+export const STUDIO_CONSENT_URL = `${STUDIO_SITE_URL}/legal/consent/`;
+export const STUDIO_MARKETING_URL = `${STUDIO_SITE_URL}/legal/marketing/`;
+export const STUDIO_COOKIES_URL = `${STUDIO_SITE_URL}/legal/cookies/`;
+export const STUDIO_COMPANY_URL = `${STUDIO_SITE_URL}/legal/company/`;
+export const STUDIO_LEGAL_URL = `${STUDIO_SITE_URL}/legal/`;
 
-export const STUDIO_CONTACT_EMAIL = "hello@lemnity.ru";
+export const STUDIO_CONTACT_EMAIL = "hello@lemmus.studio";
 /**
  * Приёмник заявок формы (server/lead/lead_service.py на lemmus.studio) — пересылает их в группу Telegram.
  * Задаётся при сборке: NEXT_PUBLIC_LEAD_URL=https://lemmus.studio/api/lead (абсолютный адрес, чтобы
  * форма на GitHub Pages слала туда же). Пока не задан, форма по-старому открывает письмо.
  */
 export const STUDIO_LEAD_URL = process.env.NEXT_PUBLIC_LEAD_URL || "";
-export const STUDIO_CONTACT_TG = "https://t.me/lemnity_ru";
+export const STUDIO_CONTACT_TG = "https://t.me/lemmus_studio";
 
 /**
  * Подтверждение прав в Яндекс Вебмастере и Google Search Console: содержимое content из их мета-тега.
@@ -110,7 +119,6 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
     image: asset("/studio/projects/dom-nauki-site.webp"),
     focus: "72% 40%",
     url: "https://web.tumtipb.ru/",
-    soon: true,
   },
   {
     id: "prostyle",
@@ -141,7 +149,7 @@ export const STUDIO_PROJECTS: readonly StudioProject[] = [
     tags: ["Сайт", "Афиша", "Театр"],
     image: asset("/studio/projects/turdus-site.webp"),
     focus: "30% 40%",
-    url: "https://lemnity.github.io/trds/",
+    url: "https://teatrturdus.ru/?utm_source=lemmus.studio&utm_medium=referral&utm_campaign=portfolio&utm_content=projects",
   },
 ];
 

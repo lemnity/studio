@@ -465,7 +465,7 @@ tfoot td {{ font-weight:700; border-bottom:0; font-size:17px; }}
 {block(L['assumptions'], 'assumptions')}
 {block(L['next'], 'next_steps')}
 <p class="note">{e(L['note'])}</p>
-<p class="contacts">{e(L['contacts'])}: <a href="https://t.me/lemnity_ru">Telegram</a> · <a href="mailto:hello@lemnity.ru">hello@lemnity.ru</a> · <a href="{SITE_URL}">{e(SITE_URL.replace('https://', ''))}</a></p>
+<p class="contacts">{e(L['contacts'])}: <a href="https://t.me/lemmus_studio">Telegram</a> · <a href="mailto:hello@lemmus.studio">hello@lemmus.studio</a> · <a href="{SITE_URL}">{e(SITE_URL.replace('https://', ''))}</a></p>
 </main>
 <button class="print" onclick="window.print()">{e(L['print'])}</button>
 </body>

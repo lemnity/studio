@@ -68,7 +68,9 @@ LEADS_FILE = os.environ.get("LEADS_FILE", "/var/lib/lemnity-lead/leads.jsonl")
 LANG_FLAG = {"ru": "🇷🇺 RU", "en": "🇬🇧 EN", "tj": "🇹🇯 TJ"}
 OPTIONS = ("newsletter", "nda", "call")
 # Подписи галочек — дословно как в форме на сайте (studio-i18n.ts, RU.form) и в том же порядке.
-CONSENT_LABEL = "Даю согласие на обработку персональных данных и принимаю Политику конфиденциальности"
+# Редакция документов /legal/* (LEGAL_UPDATED в studio-legal.ts): пишется в заявку как подтверждение согласия.
+CONSENT_VERSION = "2026-12-20"
+CONSENT_LABEL = "Даю согласие на обработку персональных данных на условиях Согласия (lemmus.studio/legal/consent/)"
 OPTION_LABELS = {
     "newsletter": "Хочу получать рассылку Студии Леммус: кейсы, новости и полезные материалы — не чаще раза в месяц",
     "nda": "Перед обсуждением деталей нужно подписать NDA",
@@ -139,7 +141,13 @@ def save_lead(lead: dict) -> bool:
     try:
         os.makedirs(os.path.dirname(LEADS_FILE), exist_ok=True)
         with open(LEADS_FILE, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), **lead}, ensure_ascii=False) + "\n")
+            # Подтверждение согласия (152-ФЗ, ст. 9 ч. 3 — доказать согласие обязан оператор): текст и редакция,
+            # на которые человек поставил галочку. Заявка без согласия сюда не доходит: её отклоняет обработчик POST /api/lead.
+            record = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), **lead,
+                      "consent": {"text": CONSENT_LABEL, "version": CONSENT_VERSION}}
+            if lead.get("newsletter"):
+                record["newsletter_consent"] = {"text": OPTION_LABELS["newsletter"], "version": CONSENT_VERSION}
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
         return True
     except OSError as exc:
         print(f"lead save error: {exc}", flush=True)

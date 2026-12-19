@@ -17,7 +17,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { LemmusMark } from "@/components/lemmus-logo";
 import { cn } from "@/lib/utils";
 
-import { AD_SOURCE_KEY, STUDIO_CONTACT_TG, STUDIO_METRIKA_ID, STUDIO_PRIVACY_URL } from "./studio-content";
+import { AD_SOURCE_KEY, STUDIO_CONSENT_URL, STUDIO_CONTACT_TG, STUDIO_METRIKA_ID, STUDIO_PRIVACY_URL } from "./studio-content";
 import type { Locale } from "./studio-i18n";
 import { useStudioLocale } from "./studio-locale";
 
@@ -66,6 +66,8 @@ type BriefUi = {
   /** Сервер не принял контакт из брифа: просим настоящий, ассистент затем пересоберёт бриф. */
   badContact: string;
   footer: [string, string];
+  /** Согласие перед первой отправкой: до ссылки, текст ссылки, после. */
+  consent: [string, string, string];
 };
 
 const UI: Record<Locale, BriefUi> = {
@@ -93,7 +95,8 @@ const UI: Record<Locale, BriefUi> = {
     failForm: "Заполнить форму",
     rate: "Слишком много сообщений подряд. Подождите пару минут и попробуйте снова.",
     badContact: "Кажется, в контакте ошибка, и КП некуда отправить. Напишите, пожалуйста, настоящий телефон, email или Telegram.",
-    footer: ["Отвечает ИИ, он может ошибаться ·", "конфиденциальность"],
+    footer: ["Вы общаетесь с ИИ-ассистентом, он может ошибаться ·", "политика конфиденциальности"],
+    consent: ["Даю согласие на обработку персональных данных на условиях", "Согласия", ", включая передачу переписки ИИ-модели (OpenAI, США)"],
   },
   en: {
     greeting:
@@ -119,7 +122,8 @@ const UI: Record<Locale, BriefUi> = {
     failForm: "Use the form",
     rate: "Too many messages in a row. Please wait a couple of minutes and try again.",
     badContact: "The contact seems to be mistyped, so there is nowhere to send the proposal. Please share a real phone, email or Telegram.",
-    footer: ["Answers are AI-generated and may contain mistakes ·", "privacy"],
+    footer: ["You are chatting with an AI assistant; it may make mistakes ·", "privacy policy"],
+    consent: ["I consent to the processing of my personal data under the", "Consent terms", ", including transfer of the chat to an AI model (OpenAI, USA)"],
   },
   tj: {
     greeting:
@@ -145,7 +149,8 @@ const UI: Record<Locale, BriefUi> = {
     failForm: "Пур кардани форма",
     rate: "Паёмҳо аз ҳад зиёданд. Якчанд дақиқа сабр кунед ва боз кӯшиш кунед.",
     badContact: "Ба назар мерасад, ки дар тамос хато ҳаст ва пешниҳодро фиристодан ҷое нест. Лутфан телефон, email ё Telegram-и воқеиро нависед.",
-    footer: ["Ҷавобҳоро ИИ медиҳад, хато шуданаш мумкин ·", "махфият"],
+    footer: ["Шумо бо ёрдамчии ИИ сӯҳбат мекунед, хато шуданаш мумкин ·", "сиёсати махфият"],
+    consent: ["Ба коркарди маълумоти шахсӣ дар асоси", "Розинома", " розигӣ медиҳам, аз ҷумла ба фиристодани мукотиба ба модели ИИ (OpenAI, ИМА)"],
   },
 };
 
@@ -206,6 +211,8 @@ export function BriefChat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState<false | "chat" | "file" | "kp">(false);
   const [kpStep, setKpStep] = useState(0);
+  // Согласие на обработку ПДн до первой отправки: ассистент собирает имя и контакт и передаёт переписку модели.
+  const [agreed, setAgreed] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -214,8 +221,9 @@ export function BriefChat() {
   // Переписка переживает переходы по страницам и перезагрузку, пока открыта вкладка.
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || "null") as { messages?: Msg[] } | null;
+      const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || "null") as { messages?: Msg[]; agreed?: boolean } | null;
       if (saved?.messages?.length) setMessages(saved.messages);
+      if (saved?.agreed) setAgreed(true);
     } catch {
       /* без сохранения — начнём с приветствия */
     }
@@ -224,11 +232,11 @@ export function BriefChat() {
   useEffect(() => {
     if (!restored.current) return;
     try {
-      sessionStorage.setItem(STORE_KEY, JSON.stringify({ messages }));
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({ messages, agreed }));
     } catch {
       /* приватный режим — просто не сохраняем */
     }
-  }, [messages]);
+  }, [messages, agreed]);
 
   useEffect(() => {
     const onOpen = () => {
@@ -322,7 +330,7 @@ export function BriefChat() {
 
   const send = () => {
     const text = input.trim();
-    if (!text || busy) return;
+    if (!text || busy || !agreed) return;
     setInput("");
     if (inputRef.current) inputRef.current.style.height = "auto";
     void ask([...messages, { role: "user", content: text }]);
@@ -337,7 +345,7 @@ export function BriefChat() {
 
   const onFile = async (file: File | undefined) => {
     if (fileRef.current) fileRef.current.value = "";
-    if (!file || busy) return;
+    if (!file || busy || !agreed) return;
     if (file.size > MAX_FILE) {
       setMessages((m) => [...m, { role: "assistant", kind: "error", content: u.fileTooBig }]);
       return;
@@ -447,7 +455,19 @@ export function BriefChat() {
             </div>
 
             {/* Ввод */}
-            <div className="border-t border-[var(--st-line)] px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-3 md:px-4">
+            <div className="ym-disable-keys border-t border-[var(--st-line)] px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-3 md:px-4">
+              {!agreed ? (
+                <label className="st-check mb-3 px-1 text-[15px] leading-snug">
+                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+                  <span>
+                    {u.consent[0]}{" "}
+                    <a href={STUDIO_CONSENT_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--st-accent-light)]">
+                      {u.consent[1]}
+                    </a>
+                    {u.consent[2]}
+                  </span>
+                </label>
+              ) : null}
               <div className="flex items-end gap-2 rounded-[18px] border border-[var(--st-line)] bg-[#1a1a18] p-1.5 focus-within:border-[var(--st-accent-35)]">
                 <input
                   ref={fileRef}
@@ -459,7 +479,7 @@ export function BriefChat() {
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  disabled={!!busy}
+                  disabled={!!busy || !agreed}
                   title={u.attach}
                   aria-label={u.attach}
                   className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--st-muted)] transition-colors hover:text-[var(--st-accent)] disabled:opacity-40"
@@ -483,7 +503,7 @@ export function BriefChat() {
                 <button
                   type="button"
                   onClick={send}
-                  disabled={!!busy || !input.trim()}
+                  disabled={!!busy || !input.trim() || !agreed}
                   aria-label={u.send}
                   className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--st-accent)] text-[var(--st-bg)] transition-opacity disabled:opacity-35"
                 >

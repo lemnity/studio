@@ -49,7 +49,7 @@ export const STUDIO_CASES: readonly StudioCase[] = [
     client: "Дом науки и техники, Тюмень",
     industry: "Профессиональное обучение",
     services: ["Дизайн", "Разработка", "UX каталога программ"],
-    status: "Сайт в доработке",
+    status: "Сайт запущен",
     url: "https://web.tumtipb.ru/",
     urlLabel: "web.tumtipb.ru",
     about:
@@ -156,8 +156,8 @@ export const STUDIO_CASES: readonly StudioCase[] = [
     client: "Модный театр TURDUS, Екатеринбург",
     industry: "Театр и события",
     services: ["Дизайн", "Разработка", "Билетная система", "Админка"],
-    url: "https://lemnity.github.io/trds/",
-    urlLabel: "Открыть сайт",
+    url: "https://teatrturdus.ru/?utm_source=lemmus.studio&utm_medium=referral&utm_campaign=portfolio&utm_content=case_turdus",
+    urlLabel: "teatrturdus.ru",
     about:
       "Театр играет иммерсивные спектакли в барах, ресторанах, квартирах и на улицах Екатеринбурга, а также проводит корпоративы с театром.",
     task:

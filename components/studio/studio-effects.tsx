@@ -11,6 +11,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 
 import { cn } from "@/lib/utils";
 
+import { BREAKING_SPACE_SPLIT, ONLY_BREAKING_SPACE } from "./studio-typo";
+
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
@@ -317,9 +319,9 @@ export function VariableProximity({
 
   return (
     <span ref={rootRef}>
-      {text.split(/(\s+)/).map((part, wi) => {
+      {text.split(BREAKING_SPACE_SPLIT).map((part, wi) => {
         if (!part) return null;
-        if (/^\s+$/.test(part)) return part;
+        if (ONLY_BREAKING_SPACE.test(part)) return part;
         return (
           <span key={wi} style={{ display: "inline-block", whiteSpace: "nowrap" }}>
             {[...part].map((ch) => {
@@ -349,8 +351,9 @@ export function VariableProximity({
  * отдельными квадратами впереди края. К концу полоса целиком цвета `to` и сливается со следующим
  * блоком. Ячейки обновляются напрямую через style, без ререндера на каждый кадр прокрутки.
  */
-const PIXEL_COLS = 16;
-const PIXEL_ROWS = 4;
+// 24×3 квадратов: на 1440 полоса ~180 px (была 360 — читалась как пустой экран между блоками).
+const PIXEL_COLS = 24;
+const PIXEL_ROWS = 3;
 /** Детерминированный «шум» 0..1: одинаковый на сервере и в браузере, без расхождений гидрации. */
 const noise = (n: number) => {
   const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
