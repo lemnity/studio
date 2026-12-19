@@ -54,6 +54,46 @@ const SNIFF_STYLES = `
 @media (prefers-reduced-motion: reduce) { .lmm-snout { animation: none; } }
 `;
 
+/**
+ * Новогодняя шапка на лемминге. Сезонная: после праздников поставить false — логотип станет прежним.
+ * Шапка сидит на голове поверх уха, кончик с помпоном свисает назад. Под отворотом в силуэте вырезан тонкий
+ * зазор (маска), чтобы белый отворот не сливался со светлым леммингом. Шапка выходит за верх viewBox, поэтому
+ * у svg overflow-visible: высота логотипа и вёрстка шапки сайта не меняются.
+ */
+export const LEMMUS_HOLIDAY_HAT = true;
+const HAT_COLORS = { cone: "#e4312b", fur: "#ffffff" };
+// Шапка нарисована в своих координатах: отворот — горизонтальная полоса с центром в (0, 0), конус стоит на нём
+// с нахлёстом. Всё вместе поворачивается по линии головы (от основания уха к лбу) и ставится так, что нижняя
+// половина отворота ложится на голову.
+const HAT_TRANSFORM = "translate(39.4 4.9) rotate(6)";
+const HAT_BAND = { x: -9.9, y: -1.9, width: 19.8, height: 3.8, rx: 1.9 };
+const HAT_CONE =
+  "M -9.2,-0.6 C -9,-5.4 -6.4,-9.8 -1.2,-11.3 C 3.8,-12.6 8.6,-8.6 9.2,-0.6 Z " +
+  "M -0.6,-11.4 C -6,-12.4 -11.4,-10.4 -13.8,-6.4 L -11.6,-5.4 C -9.4,-8 -6.6,-8.8 -3.8,-8.2 Z";
+const HAT_POMPOM = { cx: -13.4, cy: -5.6, r: 2.5 };
+
+/** Маска силуэта: всё видно, кроме полосы чуть шире отворота шапки. */
+function HatGapMask({ id }: { id: string }) {
+  return (
+    <mask id={id} maskUnits="userSpaceOnUse" x="-5" y="-15" width="80" height="50">
+      <rect x="-5" y="-15" width="80" height="50" fill="white" />
+      <g transform={HAT_TRANSFORM}>
+        <rect {...HAT_BAND} fill="black" stroke="black" strokeWidth={1.2} />
+      </g>
+    </mask>
+  );
+}
+
+function HolidayHat() {
+  return (
+    <g transform={HAT_TRANSFORM} aria-hidden>
+      <path d={HAT_CONE} fill={HAT_COLORS.cone} />
+      <rect {...HAT_BAND} fill={HAT_COLORS.fur} />
+      <circle {...HAT_POMPOM} fill={HAT_COLORS.fur} />
+    </g>
+  );
+}
+
 /** `mark={false}` — только надпись «lemmus», без лемминга (подвал). `sniff` — лемминг принюхивается. */
 export function LemmusLogo({
   className,
@@ -67,6 +107,8 @@ export function LemmusLogo({
   sniff?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
+  const hat = mark && LEMMUS_HOLIDAY_HAT;
+  const bodyMask = hat ? `url(#${id}-hat)` : undefined;
   return (
     <svg
       viewBox={mark ? LEMMUS_VIEWBOX : LEMMUS_LETTERS_VIEWBOX}
@@ -74,8 +116,13 @@ export function LemmusLogo({
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={title}
-      className={cn("block shrink-0", className)}
+      className={cn("block shrink-0", hat && "overflow-visible", className)}
     >
+      {hat ? (
+        <defs>
+          <HatGapMask id={`${id}-hat`} />
+        </defs>
+      ) : null}
       {mark && sniff ? (
         <>
           <style href="lemmus-sniff" precedence="default">
@@ -89,15 +136,18 @@ export function LemmusLogo({
               <rect x="46.5" y="-4" width="16" height="40" />
             </clipPath>
           </defs>
-          <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-body)`} />
-          <g className="lmm-snout">
-            <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-snout)`} />
+          <g mask={bodyMask}>
+            <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-body)`} />
+            <g className="lmm-snout">
+              <path d={LEMMUS_PARTS[0].d} clipPath={`url(#${id}-snout)`} />
+            </g>
           </g>
         </>
       ) : null}
       {(mark ? (sniff ? LEMMUS_PARTS.slice(1) : LEMMUS_PARTS) : LEMMUS_PARTS.slice(1)).map((part) => (
-        <path key={part.order} d={part.d} />
+        <path key={part.order} d={part.d} mask={part.order === 0 ? bodyMask : undefined} />
       ))}
+      {hat ? <HolidayHat /> : null}
     </svg>
   );
 }
