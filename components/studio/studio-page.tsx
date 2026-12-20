@@ -236,6 +236,8 @@ const STYLES = `
 .st-prose th { color: var(--st-text); font-weight: 500; background: rgba(255,255,255,0.03); }
 .st-prose tr:last-child td { border-bottom: 0; }
 @media (max-width: 767px) { .st-prose { font-size: 17px; } }
+.st-show-bar { transform: scaleX(0); animation-name: st-show-bar; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes st-show-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .st-title { font-size: 38px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; }
 @media (min-width: 640px) { .st-title { font-size: 46px; } }
 @media (min-width: 1200px) { .st-title { font-size: 56px; } }
@@ -816,75 +818,6 @@ const rowHover =
   "[&:hover_.st-row-arrow]:-rotate-45 [&:hover_.st-row-arrow]:border-[var(--st-accent)] [&:hover_.st-row-arrow]:bg-[var(--st-accent)] [&:hover_.st-row-arrow]:text-[var(--st-bg)]";
 
 /**
- * Собственный продукт студии (Lemnity и игры) в полосе «Наши продукты» под клиентскими проектами.
- * Три одинаковые карточки: обложка 4:3 во всю ширину, под ней тип и статус мелкой строкой, название,
- * описание. У Lemnity обложка — знак на акцентном фоне: скриншот платформы слишком мелкий для крупного кадра.
- */
-function ProductCard({ project, index }: { project: StudioProject; index: number }) {
-  const { t } = useStudioLocale();
-  const Card = project.url ? "a" : "div";
-  const link = project.url
-    ? { href: project.url, target: "_blank", rel: "noopener noreferrer", "aria-label": t.openProject(project.title) }
-    : {};
-  const meta = [project.game ? t.gameBadge : t.platformBadge, project.game && !project.url ? t.inDevelopment : null].filter(Boolean).join(" · ");
-  return (
-    <Reveal delay={0.08 * index} className="h-full">
-      <Card
-        {...link}
-        data-cursor={project.url ? t.cursorView : undefined}
-        className={cn("st-cell group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--st-line)] bg-[var(--st-surface)]", project.url && rowHover)}
-      >
-        <div
-          className={cn(
-            "relative aspect-[4/3] overflow-hidden border-b border-[var(--st-line)]",
-            project.flagship && "bg-[var(--st-accent)]",
-            // Фон как у краёв картинки-логотипа (#0d0d0d), чтобы не было видно её границ.
-            project.contain && "bg-[#0d0d0d]",
-          )}
-        >
-          <div className="absolute inset-0 transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]">
-            {project.flagship && project.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={project.logo.src}
-                alt=""
-                width={project.logo.width}
-                height={project.logo.height}
-                className="absolute left-1/2 top-1/2 w-[62%] -translate-x-1/2 -translate-y-1/2 [filter:brightness(0)]"
-              />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={project.image}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: project.focus }}
-                className={cn("absolute inset-0 h-full w-full", project.contain ? "object-contain p-[7%]" : "object-cover")}
-              />
-            )}
-          </div>
-        </div>
-        <div className="flex flex-1 flex-col gap-2.5 p-5 md:p-6">
-          <span className="st-micro text-[14px] text-[var(--st-muted)]">{meta}</span>
-          <h3 className="text-[24px] font-normal leading-[1.15] tracking-[-0.02em] transition-colors group-hover:text-[var(--st-accent-light)]">
-            <VariableProximity text={project.title} />
-          </h3>
-          <p className="text-[16px] leading-[1.5] text-[var(--st-text-72)]">
-            <VariableProximity text={project.description} />
-          </p>
-          {project.url ? (
-            <span className="mt-auto pt-3">
-              <ArrowCircle />
-            </span>
-          ) : null}
-        </div>
-      </Card>
-    </Reveal>
-  );
-}
-
-/**
  * Строка проекта при наведении заливается акцентом снизу вверх, текст и стрелка становятся тёмными.
  * Заливка — псевдоэлемент под контентом, поэтому дочерние элементы подняты над ним.
  */
@@ -990,14 +923,7 @@ function Projects() {
             ))}
           </ul>
         </div>
-        <h3 id="products-title" className="st-micro mb-6 mt-14 text-[var(--st-muted)] md:mt-20">
-          {t.ourProducts}
-        </h3>
-        <div aria-labelledby="products-title" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((p, i) => (
-            <ProductCard key={p.id} project={p} index={i} />
-          ))}
-        </div>
+        <ProductsShowcase items={products} />
       </div>
 
       {canHover ? (
@@ -1025,6 +951,276 @@ function Projects() {
         </motion.div>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * «Наши продукты» (Lemnity и игры) под клиентскими проектами — витрина: ряд постеров 3:4, активный чуть крупнее,
+ * по её низу идёт салатовая полоса автопрокрутки. Под рядом — номер, теги, название, описание и кнопки
+ * активного проекта. Автопрокрутка стоит на паузе, пока курсор или фокус в витрине, пока она вне экрана
+ * и при «уменьшить движение». На телефоне ряд тот же, только постеры меньше.
+ */
+const SHOWCASE_MS = 6500;
+
+const SHOWCASE_UI: Record<Locale, { all: string; more: string; live: string; soon: string; similar: string; prev: string; next: string; show: (t: string) => string }> = {
+  ru: { all: "Все проекты", more: "Подробнее", live: "Уже работает", soon: "Скоро релиз", similar: "Хочу похожую игру", prev: "Предыдущий проект", next: "Следующий проект", show: (t) => `Показать проект ${t}` },
+  en: { all: "All projects", more: "Learn more", live: "Live", soon: "Coming soon", similar: "I want a game like this", prev: "Previous project", next: "Next project", show: (t) => `Show project ${t}` },
+  tj: { all: "Ҳамаи лоиҳаҳо", more: "Муфассал", live: "Фаъол аст", soon: "Ба зудӣ", similar: "Бозии монанд мехоҳам", prev: "Лоиҳаи қаблӣ", next: "Лоиҳаи навбатӣ", show: (t) => `Нишон додани лоиҳа ${t}` },
+};
+
+/** Обложка карточки: у Lemnity — знак на акцентном фоне, у логотипа игры — вписан целиком, у остальных — кадр. */
+function ShowcaseCover({ project }: { project: StudioProject }) {
+  if (project.flagship && project.logo) {
+    return (
+      <div className="absolute inset-0 bg-[var(--st-accent)]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={project.logo.src}
+          alt=""
+          width={project.logo.width}
+          height={project.logo.height}
+          draggable={false}
+          className="absolute left-1/2 top-1/2 w-[min(62%,340px)] -translate-x-1/2 -translate-y-1/2 [filter:brightness(0)]"
+        />
+      </div>
+    );
+  }
+  if (project.contain) {
+    return (
+      <div className="absolute inset-0 bg-[#0d0d0d]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={project.image} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-contain p-[8%]" />
+      </div>
+    );
+  }
+  return <ProjectImage project={project} />;
+}
+
+function ProductsShowcase({ items: source }: { items: readonly StudioProject[] }) {
+  const { t, locale } = useStudioLocale();
+  const ui = SHOWCASE_UI[locale];
+  const items = useMemo(() => source.map((p, i) => ({ ...p, number: String(i + 1).padStart(2, "0") })), [source]);
+  const total = items.length;
+  // Бесконечная лента: `pos` — номер карточки на бесконечной ленте (может уходить в минус и за total),
+  // активный продукт — pos по модулю total.
+  const [pos, setPos] = useState(0);
+  const active = ((pos % total) + total) % total;
+  const [hold, setHold] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const reduce = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { amount: 0.35 });
+  const lg = useMediaQuery("(min-width: 1024px)");
+  const sm = useMediaQuery("(min-width: 640px)");
+  // Размеры постеров 3:4: активный и остальные, зазор — по брейкпоинтам.
+  const [wOn, wOff, gap] = lg ? [236, 196, 16] : sm ? [200, 164, 16] : [132, 104, 12];
+  const swipe = useRef<number | null>(null);
+  const paused = hold || hidden || !inView || !!reduce;
+
+  useEffect(() => {
+    const onVis = () => setHidden(document.visibilityState === "hidden");
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  /** Шаг по ленте относительно активного продукта: go(active + 1) — следующий, go(active - 1) — предыдущий. */
+  const go = (i: number) => setPos((v) => v + (i - active));
+  const next = () => setPos((v) => v + 1);
+  const p = items[active];
+  const primary = !p.soon && p.url ? { href: p.url, target: "_blank", rel: "noopener noreferrer" } : null;
+  const metaOf = (it: StudioProject) => {
+    const kind = it.flagship ? t.platformBadge : it.game ? t.gameBadge : null;
+    return [kind, ...it.tags.filter((tag) => tag !== kind)].filter(Boolean).slice(0, 4) as string[];
+  };
+
+  /** Полоса автопрокрутки: CSS-анимация, по её окончании — следующий проект; `key` перезапускает её при смене. */
+  const progress = (
+    <span aria-hidden className={cn("absolute inset-x-3 bottom-3 z-[2] h-[3px] overflow-hidden rounded-full sm:inset-x-4 sm:bottom-4", p.flagship ? "bg-[rgba(10,10,10,0.15)]" : "bg-[rgba(244,241,236,0.18)]")}>
+      <span
+        key={`${pos}-${reduce ? "r" : "a"}`}
+        onAnimationEnd={next}
+        className={cn("st-show-bar absolute inset-0 origin-left rounded-full", p.flagship ? "bg-[var(--st-bg)]" : "bg-[var(--st-accent)] shadow-[0_0_12px_rgba(196,238,24,0.7)]")}
+        style={{ animationDuration: `${SHOWCASE_MS}ms`, animationPlayState: paused ? "paused" : "running", ...(reduce ? { animation: "none", transform: "scaleX(1)" } : null) }}
+      />
+    </span>
+  );
+
+  // Окно ленты: одна карточка слева за краем (уезжает при шаге вперёд) и столько справа, чтобы хватило на любую ширину.
+  // Каждая карточка стоит абсолютно и едет к своему месту по x; размер анимируется вместе с позицией.
+  const slot = (k: number) => (k <= 0 ? k * (wOff + gap) : wOn + gap + (k - 1) * (wOff + gap));
+  const ease = { duration: reduce ? 0 : 0.75, ease: EASE };
+  const posterRow = (
+    <Reveal>
+      <div
+        role="tablist"
+        aria-label={t.ourProducts}
+        onPointerDown={(e) => (swipe.current = e.clientX)}
+        onPointerUp={(e) => {
+          const dx = e.clientX - (swipe.current ?? e.clientX);
+          swipe.current = null;
+          if (Math.abs(dx) > 40) setPos((v) => v + (dx < 0 ? 1 : -1));
+        }}
+        style={{ maskImage: "linear-gradient(90deg, #000 calc(100% - 72px), transparent)", WebkitMaskImage: "linear-gradient(90deg, #000 calc(100% - 72px), transparent)" }}
+        className="relative h-[184px] touch-pan-y overflow-hidden sm:h-[275px] lg:h-[323px]"
+      >
+        {Array.from({ length: 9 }, (_, j) => pos - 1 + j).map((v) => {
+          const it = items[((v % total) + total) % total];
+          const k = v - pos;
+          const on = k === 0;
+          const w = on ? wOn : wOff;
+          return (
+            <motion.button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-label={ui.show(it.title)}
+              aria-hidden={k < 0 || undefined}
+              tabIndex={on ? 0 : -1}
+              onClick={() => setPos(v)}
+              initial={false}
+              animate={{ x: slot(k) + 2, width: w, height: (w * 4) / 3 }}
+              transition={ease}
+              className={cn(
+                "group absolute bottom-0.5 left-0 overflow-hidden rounded-[16px] outline-none transition-shadow duration-500 focus-visible:ring-2 focus-visible:ring-[var(--st-accent)]",
+                on ? "shadow-[0_0_0_2px_var(--st-accent)]" : "shadow-[0_0_0_1px_var(--st-line)]",
+              )}
+            >
+              <div className={cn("absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)]", on ? "scale-100" : "scale-[1.06] group-hover:scale-100")}>
+                <ShowcaseCover project={it} />
+              </div>
+              {on && !it.flagship ? (
+                <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0)_60%,rgba(10,10,10,0.6)_100%)]" />
+              ) : null}
+              {on ? progress : null}
+            </motion.button>
+          );
+        })}
+      </div>
+    </Reveal>
+  );
+
+  const info = (
+    <div className="flex min-w-0 flex-col justify-between gap-8 lg:py-1">
+      {/* Подписи всех продуктов лежат в одной ячейке сетки: высота — по самой длинной, страница не прыгает. */}
+      <div aria-live="polite" className="grid min-w-0 [&>*]:[grid-area:1/1]">
+        {items.map((it, i) => {
+          const on = i === active;
+          const live = !it.soon && !!it.url;
+          return (
+            <motion.div
+              key={it.id}
+              aria-hidden={!on}
+              initial={false}
+              animate={{ opacity: on ? 1 : 0, y: on || reduce ? 0 : 12 }}
+              transition={{ duration: reduce ? 0 : 0.45, ease: EASE, delay: on && !reduce ? 0.12 : 0 }}
+              className={cn("min-w-0", !on && "pointer-events-none")}
+            >
+              <div className="mb-5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--st-muted)]">
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full px-3 py-1",
+                    live ? "bg-[rgba(196,238,24,0.12)] text-[var(--st-accent)]" : "border border-[rgba(196,238,24,0.35)] text-[var(--st-text)]",
+                  )}
+                >
+                  <span aria-hidden className="relative flex h-1.5 w-1.5">
+                    {!live && !reduce ? <span className="absolute inset-0 animate-ping rounded-full bg-[var(--st-accent)] opacity-60" /> : null}
+                    <span className="relative h-1.5 w-1.5 rounded-full bg-[var(--st-accent)]" />
+                  </span>
+                  {live ? ui.live : ui.soon}
+                </span>
+                {metaOf(it).map((tag) => (
+                  <span key={tag} className="rounded-full border border-[var(--st-line)] px-3 py-1">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <h3 className="text-[34px] font-normal leading-[1.04] tracking-[-0.025em] sm:text-[44px] lg:text-[48px] xl:text-[56px]">{it.title}</h3>
+              <p className="mt-4 max-w-[560px] text-[17px] leading-[1.55] text-[var(--st-text-72)] md:text-[18px]">{it.description}</p>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center justify-between gap-4 border-t border-[var(--st-line)] pt-6">
+        {primary ? (
+          <a
+            {...primary}
+            data-cursor={t.cursorView}
+            className="group inline-flex items-center gap-3 rounded-full bg-[var(--st-accent)] px-6 py-4 text-[15px] font-medium text-[var(--st-bg)] transition-[filter,transform] duration-300 hover:brightness-110 active:scale-[0.98] sm:px-7"
+          >
+            {ui.more}
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </a>
+        ) : (
+          // Игра ещё не вышла: вместо пустой ссылки — заявка на похожий проект.
+          <button
+            type="button"
+            onClick={openBrief}
+            className="group inline-flex items-center gap-3 rounded-full border border-[var(--st-accent)] px-6 py-4 text-[15px] font-medium text-[var(--st-text)] transition-colors hover:bg-[rgba(196,238,24,0.1)] sm:px-7"
+          >
+            {ui.similar}
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </button>
+        )}
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => go(active - 1)} aria-label={ui.prev} className="st-round hover:border-[var(--st-accent)] hover:text-[var(--st-accent)]">
+            <ArrowLeft className="h-[18px] w-[18px]" />
+          </button>
+          <span className="hidden min-w-[64px] text-center text-[14px] tabular-nums tracking-[0.12em] sm:inline">
+            {p.number}
+            <span className="text-[var(--st-muted)]"> / {String(total).padStart(2, "0")}</span>
+          </span>
+          <button type="button" onClick={() => go(active + 1)} aria-label={ui.next} className="st-round hover:border-[var(--st-accent)] hover:text-[var(--st-accent)]">
+            <ArrowRight className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="mt-14 md:mt-20">
+        <Reveal>
+          <div className="mb-6 flex items-end justify-between gap-6 md:mb-8">
+            <h3 id="products-title" className="text-[30px] font-normal leading-[1.05] tracking-[-0.025em] sm:text-[38px] lg:text-[44px]">
+              <LineReveal text={t.ourProducts} />
+            </h3>
+            <a
+              href={worksPath(locale)}
+              className="group hidden w-fit shrink-0 items-center gap-3 rounded-full border border-[var(--st-line)] px-6 py-3.5 text-[15px] font-medium transition-colors hover:border-[var(--st-accent)] hover:text-[var(--st-accent)] sm:inline-flex"
+            >
+              {ui.all}
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </a>
+          </div>
+        </Reveal>
+
+        <div
+          ref={rootRef}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t.ourProducts}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
+          onPointerLeave={() => setHold(false)}
+          onFocus={() => setHold(true)}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setHold(false)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") (e.preventDefault(), go(active + 1));
+            if (e.key === "ArrowLeft") (e.preventDefault(), go(active - 1));
+          }}
+        >
+          {/*
+            Композиция: слева ряд постеров, справа — карточка активного продукта (статус, теги, название, описание),
+            под ней одна строка действий: главное действие слева, счётчик со стрелками справа. На узких экранах — столбиком.
+          */}
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,min(700px,54%))_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            {posterRow}
+            {info}
+          </div>
+        </div>
+    </div>
   );
 }
 
