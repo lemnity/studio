@@ -1730,8 +1730,8 @@ function Team() {
     // Та же сетка, что у блока «О студии» выше: слева подпись, справа портреты (на всю ширину они выходили слишком высокими).
     <div className={cn(container, "grid gap-y-6 pb-16 md:grid-cols-[minmax(0,34fr)_minmax(0,66fr)] md:gap-x-8 md:border-t md:border-[var(--st-line)] md:pb-20 md:pt-12 lg:gap-x-10")}>
       <Reveal>
-        <h3 id="team-title" className="st-micro text-[14px] text-[var(--st-muted)]">
-          {t.teamTitle}
+        <h3 id="team-title" className="st-title !text-[38px] sm:!text-[44px] md:!text-[42px] lg:!text-[48px]">
+          <LineReveal text={t.teamTitle} />
         </h3>
       </Reveal>
       {/* На телефоне — лента с прокруткой вбок от края до края экрана (три портрета в столбик слишком длинные), с md — три колонки. */}
