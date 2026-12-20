@@ -15,16 +15,20 @@
 Telegram: так заявки не теряются, пока бот не настроен или Telegram недоступен. Ошибку форма получает, только если
 заявку не удалось ни сохранить, ни отправить.
 
-Чат с ИИ-ассистентом «Леммус» (бриф → КП): POST /api/brief, /api/brief/kp, /api/brief/file и GET /kp/<id>,
-см. brief.py; ключ RouterAI — ROUTERAI_TOKEN в том же /etc/lemnity-lead.env.
+Бриф на проект (окно «Заказать проект» на сайте): POST /api/brief/submit — поля брифа и, по желанию, файл
+готового брифа; всё уходит в ту же группу Telegram, без ИИ. GET /kp/<id> по-прежнему отдаёт КП, выданные раньше
+ИИ-ассистентом (brief.py), — ссылки у клиентов остаются рабочими.
 
 GET /api/geo — город посетителя по IP для ссылки «Сайты в …» в подвале: {"city": "Moscow", "country": "RU"}.
 База — DB-IP IP to City Lite (CC BY 4.0) в GEO_DB, обновляется раз в месяц. IP не пишется в журнал и не хранится.
 Без базы (нет файла или пакета python3-maxminddb) отвечает пустым городом.
 """
 
+import base64
+import binascii
 import html
 import json
+import uuid
 import os
 import time
 import urllib.error
@@ -53,15 +57,21 @@ ALLOWED_ORIGINS = {
 }
 
 MAX_BODY = 16 * 1024
-BRIEF_MAX_BODY = 256 * 1024
 FILE_MAX_BODY = 6 * 1024 * 1024
 LIMITS = {"name": 120, "contact": 160, "topic": 80, "message": 4000, "lang": 8, "page": 300, "source": 400}
 # Не больше 5 заявок с одного адреса за 10 минут.
 RATE_WINDOW = 600
 RATE_MAX = 5
 _hits: dict[str, deque] = defaultdict(deque)
-# Лимиты чата: реплики (бриф обычно 10–20 сообщений), КП (дорого — модель с поиском) и файлы.
-BRIEF_LIMITS = {"chat": (600, 40), "kp": (3600, 4), "file": (600, 6)}
+# Бриф: не больше 4 с одного адреса за 10 минут (в нём может быть файл до 4 МБ).
+BRIEF_LIMITS = {"brief": (600, 4)}
+# Поля брифа из формы (studio-brief.tsx) и их предельная длина; списки — до 20 пунктов по 120 символов.
+BRIEF_FIELDS = {
+    "name": 120, "contact": 160, "company": 200, "city": 120, "project_type": 120, "goal": 1500,
+    "scope": 3000, "integrations": 0, "assets": 0, "references": 600, "deadline": 80, "budget": 80, "notes": 3000,
+}
+BRIEF_FILE_TYPES = {".pdf", ".docx", ".doc", ".txt", ".md", ".rtf", ".odt", ".pptx", ".xlsx"}
+BRIEF_FILE_MAX = 4 * 1024 * 1024
 
 LEADS_FILE = os.environ.get("LEADS_FILE", "/var/lib/lemnity-lead/leads.jsonl")
 
@@ -172,6 +182,70 @@ def send_to_telegram(text: str) -> bool:
         return False
 
 
+def format_brief(info: dict, meta: dict, file_name: str) -> str:
+    """Бриф для группы Telegram: поля в порядке формы, пустые пропускаем. Telegram принимает до 4096 символов."""
+    rows = [
+        ("Имя", "name"), ("Контакт", "contact"), ("Компания и сфера", "company"), ("Город или страна", "city"),
+        ("Что нужно сделать", "project_type"), ("Цель и аудитория", "goal"), ("Объём и функции", "scope"),
+        ("Что подключить", "integrations"), ("Что уже есть", "assets"), ("Сайты, которые нравятся", "references"),
+        ("Запуск", "deadline"), ("Бюджет", "budget"), ("Ещё важно", "notes"),
+    ]
+    lang = LANG_FLAG.get(meta.get("lang", ""), html.escape(meta.get("lang", "")) or "—")
+
+    def render(cap: int | None) -> str:
+        def e(v) -> str:
+            v = v if isinstance(v, str) else ", ".join(v)
+            return html.escape(v if cap is None or len(v) <= cap else v[:cap] + "…")
+
+        lines = ["<b>📝 Леммус студия — бриф на проект</b> #леммус #бриф", ""]
+        lines += [f"<b>{label}:</b> {e(info[key])}" for label, key in rows if info.get(key)]
+        if file_name:
+            lines.append(f"<b>Файл брифа:</b> {html.escape(file_name)} (следующим сообщением)")
+        lines += ["", f"✅ {CONSENT_LABEL}", "", f"<b>Язык сайта:</b> {lang}"]
+        if meta.get("source"):
+            lines.append(f"<b>📣 Реклама:</b> {html.escape(meta['source'])}")
+        if meta.get("page"):
+            lines.append(f"<b>Страница:</b> <i>{html.escape(meta['page'])}</i>")
+        return "\n".join(lines)
+
+    # Длинные ответы укорачиваем по полям, а не в конце текста: так не рвётся HTML-разметка. Полный бриф — в leads.jsonl.
+    for cap in (None, 800, 400, 200, 100):
+        text = render(cap)
+        if len(text) <= 4000:
+            return text
+    return text
+
+
+def send_document(name: str, data: bytes, caption: str) -> bool:
+    """Файл брифа в ту же группу (sendDocument, multipart/form-data)."""
+    boundary = uuid.uuid4().hex
+    fields = {"chat_id": CHAT_ID, "caption": caption[:1000]}
+    if THREAD_ID.isdigit():
+        fields["message_thread_id"] = THREAD_ID
+    parts = []
+    for key, value in fields.items():
+        parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode())
+    safe = name.replace('"', "'")
+    parts.append(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="document"; filename="{safe}"\r\n'
+        f"Content-Type: application/octet-stream\r\n\r\n".encode()
+        + data
+        + b"\r\n"
+    )
+    parts.append(f"--{boundary}--\r\n".encode())
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{TOKEN}/sendDocument",
+        data=b"".join(parts),
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.load(resp).get("ok") is True
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        print(f"telegram document error: {exc}", flush=True)
+        return False
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "lemnity-lead"
 
@@ -232,12 +306,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0].rstrip("/")
-        if path == "/api/brief":
-            return self._brief_chat()
-        if path == "/api/brief/kp":
-            return self._brief_kp()
-        if path == "/api/brief/file":
-            return self._brief_file()
+        if path == "/api/brief/submit":
+            return self._brief_submit()
         if path != "/api/lead":
             return self._reply(404, {"ok": False, "error": "not_found"})
         data = self._read_json(MAX_BODY)
@@ -274,87 +344,66 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(502, {"ok": False, "error": "store"})
         return self._reply(200, {"ok": True})
 
-    # ───────────── ИИ-ассистент: бриф → КП (brief.py) ─────────────
+    # ───────────── Бриф на проект: форма в окне «Заказать проект» → Telegram ─────────────
 
-    def _brief_ready(self, bucket: str) -> bool:
-        if not brief.ROUTER_TOKEN:
-            self._reply(503, {"ok": False, "error": "not_configured"})
-            return False
-        if rate_limited(self._ip(), bucket):
-            self._reply(429, {"ok": False, "error": "rate"})
-            return False
-        return True
-
-    def _brief_chat(self):
-        data = self._read_json(BRIEF_MAX_BODY)
-        if data is None:
-            return
-        if str(data.get("website", "")).strip():
-            return self._reply(200, {"ok": True, "reply": "", "brief": None})
-        messages = brief.clean_messages(data.get("messages"))
-        if messages is None:
-            return self._reply(422, {"ok": False, "error": "invalid"})
-        if not self._brief_ready("chat"):
-            return
-        lang = str(data.get("lang", "ru"))[:4]
-        try:
-            res = brief.chat_reply(messages, lang, geo_lookup(self._ip()))
-        except Exception as exc:
-            print(f"brief chat error: {exc}", flush=True)
-            return self._reply(502, {"ok": False, "error": "model"})
-        return self._reply(200, {"ok": True, **res})
-
-    def _brief_kp(self):
-        data = self._read_json(BRIEF_MAX_BODY)
-        if data is None:
-            return
-        info = brief.clean_brief(data.get("brief"))
-        if info is None:
-            return self._reply(422, {"ok": False, "error": "invalid"})
-        # КП — тоже платная цель в Директе: без настоящего контакта не готовим.
-        if not contact_ok(info.get("contact", "")):
-            return self._reply(422, {"ok": False, "error": "contact"})
-        if not self._brief_ready("kp"):
-            return
-        lang = str(data.get("lang", "ru"))[:4]
-        geo = geo_lookup(self._ip())
-        try:
-            result = brief.make_kp(info, lang, geo)
-        except Exception as exc:
-            print(f"brief kp error: {exc}", flush=True)
-            return self._reply(502, {"ok": False, "error": "model"})
-        if TOKEN and CHAT_ID:
-            page = str(data.get("page", ""))[:300]
-            source = str(data.get("source", ""))[:300]
-            send_to_telegram(brief.telegram_text(info, result, geo, page, source))
-        kp = result["kp"]
-        return self._reply(
-            200,
-            {
-                "ok": True,
-                "url": result["url"],
-                "title": str(kp.get("title", "")),
-                "total": f"{brief.money(kp.get('total_min'), str(kp.get('currency_sign') or '₽'))} – "
-                f"{brief.money(kp.get('total_max'), str(kp.get('currency_sign') or '₽'))}",
-                "duration": str(kp.get("duration", "")),
-            },
-        )
-
-    def _brief_file(self):
+    def _brief_submit(self):
         data = self._read_json(FILE_MAX_BODY)
         if data is None:
             return
-        if rate_limited(self._ip(), "file"):
+        # Ловушка для ботов и слишком быстрое заполнение — как у обычной заявки.
+        if str(data.get("website", "")).strip():
+            return self._reply(200, {"ok": True, "goal": False})
+        elapsed = data.get("elapsed")
+        if isinstance(elapsed, (int, float)) and elapsed < MIN_FILL_MS:
+            return self._reply(422, {"ok": False, "error": "bot"})
+
+        raw = data.get("brief")
+        if not isinstance(raw, dict):
+            return self._reply(422, {"ok": False, "error": "invalid"})
+        info = {}
+        for key, limit in BRIEF_FIELDS.items():
+            value = raw.get(key, "")
+            if isinstance(value, list):
+                info[key] = [str(x).strip()[:120] for x in value[:20] if str(x).strip()]
+            else:
+                info[key] = str(value).strip()[:limit]
+        if not name_ok(info["name"]):
+            return self._reply(422, {"ok": False, "error": "name"})
+        if not contact_ok(info["contact"]):
+            return self._reply(422, {"ok": False, "error": "contact"})
+        # Без согласия на обработку персональных данных бриф не принимаем (152-ФЗ).
+        if data.get("consent") is not True:
+            return self._reply(422, {"ok": False, "error": "consent"})
+
+        file_name, file_bytes = "", b""
+        upload = data.get("file")
+        if isinstance(upload, dict) and upload.get("data"):
+            file_name = os.path.basename(str(upload.get("name", "brief")))[:120] or "brief"
+            if os.path.splitext(file_name)[1].lower() not in BRIEF_FILE_TYPES:
+                return self._reply(422, {"ok": False, "error": "file"})
+            try:
+                file_bytes = base64.b64decode(str(upload["data"]), validate=True)
+            except (ValueError, binascii.Error):
+                return self._reply(422, {"ok": False, "error": "file"})
+            if len(file_bytes) > BRIEF_FILE_MAX:
+                return self._reply(413, {"ok": False, "error": "size"})
+        if not info["project_type"] and not file_bytes:
+            return self._reply(422, {"ok": False, "error": "project"})
+
+        if rate_limited(self._ip(), "brief"):
             return self._reply(429, {"ok": False, "error": "rate"})
-        try:
-            text = brief.extract_text(str(data.get("name", ""))[:200], str(data.get("data", "")))
-        except Exception as exc:
-            return self._reply(422, {"ok": False, "error": str(exc) if str(exc) in ("size", "pdf", "type") else "read"})
-        text = "\n".join(line.rstrip() for line in text.splitlines())
-        text = "\n".join(p for p in text.split("\n\n\n") if p.strip()).strip()
-        if not text:
-            return self._reply(422, {"ok": False, "error": "empty"})
-        return self._reply(200, {"ok": True, "text": text[:20000], "cut": len(text) > 20000})
+
+        meta = {k: str(data.get(k, "")).strip()[:LIMITS[k]] for k in ("lang", "page", "source")}
+        record = {"kind": "brief", **info, **meta, "file": file_name}
+        saved = save_lead(record)
+        sent = False
+        if TOKEN and CHAT_ID:
+            sent = send_to_telegram(format_brief(info, meta, file_name))
+            if file_bytes:
+                send_document(file_name, file_bytes, f"Бриф файлом от {info['name']}")
+        if not saved and not sent:
+            return self._reply(502, {"ok": False, "error": "store"})
+        return self._reply(200, {"ok": True})
 
     def do_GET(self):
         if self.path.startswith("/kp/"):
@@ -387,7 +436,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print(
-        f"lead service on {HOST}:{PORT}, telegram={bool(TOKEN and CHAT_ID)}, brief={bool(brief.ROUTER_TOKEN)}",
+        f"lead service on {HOST}:{PORT}, telegram={bool(TOKEN and CHAT_ID)}",
         flush=True,
     )
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

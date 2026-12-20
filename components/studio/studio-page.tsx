@@ -61,7 +61,7 @@ import {
   VariableProximity,
   useMediaQuery,
 } from "./studio-effects";
-import { BriefChat, openBrief } from "./studio-brief";
+import { BriefForm, openBrief } from "./studio-brief";
 import { STUDIO_CASES, caseByProject, caseBySlug, type StudioCase } from "./studio-cases";
 import { GEO_CITY_IN, STUDIO_GEO_URL, geoCityKey } from "./studio-geo";
 import { StudioGame } from "./studio-game";
@@ -2511,7 +2511,7 @@ function WorksBody() {
 
 /** Страница «Работы» (/works/, /en/works/, /tj/works/). */
 export function StudioWorksPage({ locale = "ru" }: { locale?: Locale }) {
-  // «Заказать проект» открывает чат с ИИ-ассистентом (studio-brief.tsx); форма остаётся в блоке «Контакты».
+  // «Заказать проект» открывает окно с формой брифа (studio-brief.tsx); короткая форма остаётся в блоке «Контакты».
   const goContact = useCallback(() => openBrief(), []);
   return (
     <StudioLocaleProvider locale={locale}>
@@ -2708,7 +2708,7 @@ function CaseBody({ study, onContact }: { study: StudioCase; onContact: () => vo
 /** Страница кейса проекта (/cases/<slug>/). Шапка, контакты и подвал — те же, что на главной. */
 export function StudioCasePage({ slug }: { slug: string }) {
   const study = caseBySlug(slug);
-  // «Заказать проект» открывает чат с ИИ-ассистентом (studio-brief.tsx); форма остаётся в блоке «Контакты».
+  // «Заказать проект» открывает окно с формой брифа (studio-brief.tsx); короткая форма остаётся в блоке «Контакты».
   const goContact = useCallback(() => openBrief(), []);
   if (!study) return null;
   return (
@@ -2883,7 +2883,7 @@ function PromoBody({ onContact }: { onContact: () => void }) {
 
 /** Страница «Промо-игра для бренда» (/promo-game/). Только на русском, как и кейсы. */
 export function StudioPromoPage() {
-  // «Заказать проект» открывает чат с ИИ-ассистентом (studio-brief.tsx); форма остаётся в блоке «Контакты».
+  // «Заказать проект» открывает окно с формой брифа (studio-brief.tsx); короткая форма остаётся в блоке «Контакты».
   const goContact = useCallback(() => openBrief(), []);
   return (
     <StudioLocaleProvider locale="ru">
@@ -3129,7 +3129,7 @@ function ServicesBody({ onContact }: { onContact: () => void }) {
 
 /** Страница «Услуги» на языке `locale`: /services/, /en/services/, /tj/services/. */
 export function StudioServicesPage({ locale = "ru" }: { locale?: Locale }) {
-  // «Заказать проект» открывает чат с ИИ-ассистентом (studio-brief.tsx); форма остаётся в блоке «Контакты».
+  // «Заказать проект» открывает окно с формой брифа (studio-brief.tsx); короткая форма остаётся в блоке «Контакты».
   const goContact = useCallback(() => openBrief(), []);
   return (
     <StudioLocaleProvider locale={locale}>
@@ -3508,7 +3508,7 @@ function PricingBody({ onContact }: { onContact: () => void }) {
 
 /** Страница «Цены» на языке `locale`: /pricing/, /en/pricing/, /tj/pricing/. */
 export function StudioPricingPage({ locale = "ru" }: { locale?: Locale }) {
-  // «Заказать проект» открывает чат с ИИ-ассистентом (studio-brief.tsx); форма остаётся в блоке «Контакты».
+  // «Заказать проект» открывает окно с формой брифа (studio-brief.tsx); короткая форма остаётся в блоке «Контакты».
   const goContact = useCallback(() => openBrief(), []);
   return (
     <StudioLocaleProvider locale={locale}>
@@ -3706,7 +3706,7 @@ function CityBody({ city: base, onContact }: { city: StudioCity; onContact: () =
 /** Страница «Разработка сайтов в <городе>» (/<city.slug>/). Только на русском. */
 export function StudioCityPage({ slug }: { slug: string }) {
   const city = cityBySlug(slug);
-  // «Заказать проект» открывает чат с ИИ-ассистентом (studio-brief.tsx); форма остаётся в блоке «Контакты».
+  // «Заказать проект» открывает окно с формой брифа (studio-brief.tsx); короткая форма остаётся в блоке «Контакты».
   const goContact = useCallback(() => openBrief(), []);
   if (!city) return null;
   return (
@@ -3733,7 +3733,7 @@ function StudioShell({ children }: { children: ReactNode }) {
         {STYLES}
       </style>
       {children}
-      <BriefChat />
+      <BriefForm />
       <StudioConsent />
     </div>
   );
@@ -3741,7 +3741,7 @@ function StudioShell({ children }: { children: ReactNode }) {
 
 /** Страница студии на языке `locale` (по умолчанию русский). */
 export function StudioPage({ locale = "ru" }: { locale?: Locale }) {
-  // «Заказать проект» открывает чат с ИИ-ассистентом (studio-brief.tsx); форма остаётся в блоке «Контакты».
+  // «Заказать проект» открывает окно с формой брифа (studio-brief.tsx); короткая форма остаётся в блоке «Контакты».
   const goContact = useCallback(() => openBrief(), []);
 
   return (
