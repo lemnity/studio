@@ -7,7 +7,7 @@ import { StudioBlogIndexPage } from "@/components/studio/studio-page";
 
 const TITLE = "Блог о сайтах, дизайне, брендинге и играх — Студия Леммус";
 const DESCRIPTION =
-  "Практика студии разработки: сколько стоит сайт, как подготовить ТЗ, UX, брендинг, промо-игры, ИИ-ассистенты и SEO. Новая статья раз в три дня.";
+  "Практика студии разработки: сколько стоит сайт, как подготовить ТЗ, UX, брендинг, промо-игры, ИИ-ассистенты и SEO.";
 const URL = `${STUDIO_SITE_URL}${BLOG_PATH}`;
 const OG = { url: "/studio/og/home.png", width: 1200, height: 630 };
 

@@ -4132,7 +4132,7 @@ function BlogIndexBody({ posts }: { posts: readonly BlogSummary[] }) {
         <p className="st-micro text-[var(--st-accent)]">Студия Леммус</p>
         <h1 className="m-0 mt-4 text-[clamp(40px,6vw,88px)] font-normal leading-[1] tracking-[-0.04em]">Блог</h1>
         <p className="mt-6 max-w-[56ch] text-[18px] leading-[1.55] text-[var(--st-text-72)] md:text-[20px]">
-          {typo("Пишем о том, что делаем каждый день: сайты, магазины и сервисы, интерфейсы, брендинг, промо-игры, ИИ-ассистенты и SEO. Новая статья — раз в три дня.")}
+          {typo("Пишем о том, что делаем каждый день: сайты, магазины и сервисы, интерфейсы, брендинг, промо-игры, ИИ-ассистенты и SEO.")}
         </p>
         {categories.length > 1 ? (
           <div role="group" aria-label="Рубрики" className="mt-10 flex flex-wrap gap-2">
