@@ -2862,13 +2862,29 @@ function CaseBody({ study, onContact }: { study: StudioCase; onContact: () => vo
         <CaseSection label="Ключевые возможности">
           <div className="grid gap-3 sm:grid-cols-2">
             {study.features.map((f) => (
-              <article key={f.title} className="st-cell rounded-xl border border-[var(--st-line)] bg-[var(--st-surface)] p-5 md:p-6">
+              <article key={f.title} className="st-cell sm:[&:last-child:nth-child(odd)]:col-span-2 rounded-xl border border-[var(--st-line)] bg-[var(--st-surface)] p-5 md:p-6">
                 <h3 className="text-[20px] font-normal leading-[1.2] tracking-[-0.01em]">{f.title}</h3>
                 <p className="mt-2 text-[16px] leading-[1.55] text-[var(--st-text-72)]">{f.text}</p>
               </article>
             ))}
           </div>
         </CaseSection>
+        {study.details ? (
+          <CaseSection label={study.details.label}>
+            <p className="mb-6 max-w-[60ch] text-[18px] leading-[1.6] text-[var(--st-text-72)] md:text-[20px]">{study.details.text}</p>
+            <div className="grid gap-4">
+              {study.details.images.map((img, i) => (
+                <figure
+                  key={img.src}
+                  className={`m-0 overflow-hidden rounded-xl border border-[var(--st-line)] bg-[var(--st-surface)] p-2${i > 0 ? " md:max-w-[720px]" : ""}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.src} alt={img.alt} width={img.width} height={img.height} loading="lazy" decoding="async" className="block h-auto w-full rounded-lg" />
+                </figure>
+              ))}
+            </div>
+          </CaseSection>
+        ) : null}
         <CaseSection label="Технологии">
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
             {study.stack.map((s) => (
